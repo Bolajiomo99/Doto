@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% import "parts.html" as ui %}
+{% block title %}{{ title }} · Doto{% endblock %}
+{% block body %}
+<div class="site"><main class="solo" id="main" tabindex="-1"><a href="/" aria-label="Doto home">{{ ui.logo() }}</a>
+{% call ui.empty(symbol, title, text, 'h1') %}<a class="btn" href="{{ button[1] }}">{{ button[0] }}</a>{% endcall %}
+</main></div>
+{% endblock %}

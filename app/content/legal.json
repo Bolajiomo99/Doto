@@ -1,0 +1,168 @@
+{
+  "privacy": {
+    "title": "Privacy policy",
+    "updated": "Last updated December 21, 2026",
+    "sections": [
+      [
+        "Who runs Doto",
+        [
+          "Doto is a to-do list app run by Bolajiomo99, who also publishes its source code on GitHub. Bolajiomo99 decides how your personal data is used. For any privacy question or request, use the Contact support page."
+        ]
+      ],
+      [
+        "What we collect",
+        [
+          "Account details: your name, your email address and your password. Our sign-in provider stores the password only in hashed form, so nobody can read it, including us.",
+          "Your content: the lists and tasks you create.",
+          "Your settings.",
+          "Technical records: the time of each login, your IP address and the type of browser you use. These come from your device when you connect.",
+          "Support messages: what you write to us, and the email address you want the reply sent to."
+        ]
+      ],
+      [
+        "Why we use it",
+        [
+          "We use your account details, content and settings to provide the service you signed up for. Without your email address we cannot create an account.",
+          "We use technical records to keep accounts safe and fix faults. This is our legitimate interest in running a secure app.",
+          "We use support messages to answer you, which is also our legitimate interest.",
+          "We do not sell your data, show adverts or use your lists for marketing. We make no automated decisions about you."
+        ]
+      ],
+      [
+        "Who can see your lists",
+        [
+          "Other Doto users cannot see your lists.",
+          "The people who run Doto can technically reach the database. They look at your content only to fix a problem you report, to protect the service or to meet a legal duty."
+        ]
+      ],
+      [
+        "Companies that help us run Doto",
+        [
+          "Supabase stores the database and handles sign-in. Railway runs the website. Both process your data for us.",
+          "These companies may store or process data outside your country. Where the law requires safeguards for that, we rely on the data protection terms these companies offer.",
+          "We may also share data if a law or court order requires it."
+        ]
+      ],
+      [
+        "Cookies",
+        [
+          "Doto uses only the cookies and browser storage it needs to keep you logged in, protect your account and remember your settings. There are no advertising or tracking cookies."
+        ]
+      ],
+      [
+        "How long we keep it",
+        [
+          "We keep your account and content until you delete them. When you delete your account, your profile, lists and tasks are removed from the live database and cannot be recovered.",
+          "Copies can remain in backups for a limited time until those backups are replaced. Website logs are kept for up to 30 days. Support messages are kept for up to 12 months after the last reply."
+        ]
+      ],
+      [
+        "How we protect it",
+        [
+          "All traffic between your device and Doto uses HTTPS. The server checks every request, so one account cannot open or change the private lists of another. No service can promise perfect security. If a breach puts you at risk, we will tell you and the authorities as the law requires."
+        ]
+      ],
+      [
+        "Your rights",
+        [
+          "You can ask for a copy of your data, correct it, delete it, limit how we use it, object to our use of it, or have it sent to you in a common file format. You can change your details and delete your account in Settings. For anything else, use the Contact support page. We reply within 30 days.",
+          "You can also complain to the data protection authority where you live. In Nigeria, that is the Nigeria Data Protection Commission."
+        ]
+      ],
+      [
+        "Children",
+        [
+          "Doto is not for children under 13. If you are under 18, a parent or guardian must agree before you use it. If you think a child has signed up without that permission, tell us and we will delete the account."
+        ]
+      ],
+      [
+        "Changes to this policy",
+        [
+          "If we change this policy, we will update the date at the top. If a change affects your rights, we will tell you in the app or by email before it starts."
+        ]
+      ]
+    ]
+  },
+  "terms": {
+    "title": "Terms of service",
+    "updated": "Last updated December 21, 2026",
+    "sections": [
+      [
+        "Agreeing to these terms",
+        [
+          "These terms are an agreement between you and Bolajiomo99, who runs Doto. By creating an account or using Doto, you accept them. If you do not agree, please do not use Doto."
+        ]
+      ],
+      [
+        "Who can use Doto",
+        [
+          "You must be at least 13. If you are under 18, a parent or guardian must agree to these terms for you."
+        ]
+      ],
+      [
+        "Your account",
+        [
+          "Give a real email address that you can open, and keep your password to yourself. You are responsible for what happens in your account unless the fault is ours. If you think someone else has used it, change your password and tell us through the Contact support page."
+        ]
+      ],
+      [
+        "Your content",
+        [
+          "Your lists and tasks belong to you. You allow us to store, process and display them only as needed to run Doto for you. That permission ends when you delete the content, apart from backup copies that are waiting to be replaced."
+        ]
+      ],
+      [
+        "What you must not do",
+        [
+          "Do not use Doto to break the law or harm anyone.",
+          "Do not try to open another person's account or data, get around security, or overload the service.",
+          "Do not upload malware or send spam.",
+          "To report a security problem you found by accident, use the Contact support page."
+        ]
+      ],
+      [
+        "Price",
+        [
+          "Doto is free to use. If we ever add a paid option, we will show the price first and you will choose whether to buy it."
+        ]
+      ],
+      [
+        "Open source code",
+        [
+          "The source code of Doto is published under the MIT licence, which covers your use of the code. These terms cover your use of the Doto website and accounts."
+        ]
+      ],
+      [
+        "Changes and interruptions",
+        [
+          "We may add, change or remove features, and Doto may sometimes be unavailable. If we plan to close Doto, we will give you at least 30 days' notice, where we can, so you can save your lists."
+        ]
+      ],
+      [
+        "Ending your account",
+        [
+          "You can delete your account in Settings at any time. We may suspend or close an account that breaks these terms. Unless the matter is urgent or the law prevents it, we will tell you why and give you a chance to respond."
+        ]
+      ],
+      [
+        "What we are responsible for",
+        [
+          "We provide Doto as it is and cannot promise that it will always work without errors. Do not rely on it as your only reminder for anything critical, such as medicine or safety checks.",
+          "As far as the law allows, we are not responsible for indirect losses, or for losses we could not reasonably have expected. Nothing in these terms removes rights or responsibilities that the law says cannot be removed."
+        ]
+      ],
+      [
+        "Law and disputes",
+        [
+          "The laws of Nigeria apply to these terms. If you live elsewhere, you keep any consumer protection your own country gives you. Please contact us first so we can try to settle a problem together."
+        ]
+      ],
+      [
+        "Changes to these terms",
+        [
+          "We may update these terms and will change the date at the top. If a change matters to you, we will tell you in the app or by email before it starts. If you keep using Doto after that, the new terms apply."
+        ]
+      ]
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{% extends "site.html" %}
+{% block title %}Features · Doto{% endblock %}
+{% block main %}
+<div class="section"><div class="prose"><h1 class="h0">What you can do with Doto</h1><p class="lead">A short tour of the parts you will use every day.</p></div>
+<div class="cards">
+  {{ ui.feature('square-check-big', 'Tick things off', 'Finished tasks are struck through and move below the open ones.') }}
+  {{ ui.feature('list-checks', 'Keep lists apart', 'Study, work and home each get their own list, icon and open count.') }}
+  {{ ui.feature('rotate-ccw', 'Change your mind', 'Untick a task, or bring a deleted one back with Undo.') }}
+  {{ ui.feature('laptop', 'Any device', 'Made for a phone screen and a desktop browser. Log in and it is all there.') }}
+  {{ ui.feature('keyboard', 'Works by keyboard', 'Every action can be reached with the keyboard, and buttons have labels for screen readers.') }}
+  {{ ui.feature('lock-keyhole', 'Private by default', 'The database itself refuses to show your lists to anyone else.') }}
+</div>
+<div class="buttons">{% if user %}<a class="btn" href="/lists">Go to my lists</a>{% else %}<a class="btn" href="/signup">Create a free account</a>{% endif %}</div></div>
+{% endblock %}

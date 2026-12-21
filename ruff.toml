@@ -1,0 +1,8 @@
+line-length = 100
+target-version = "py313"
+[lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "SIM"]
+ignore = ["SIM905", "S105"]
+[lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S311"]
+"app/supabase.py" = ["S101"]

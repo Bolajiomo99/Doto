@@ -1,0 +1,14 @@
+{% extends "auth.html" %}
+{% block title %}Log in · Doto{% endblock %}
+{% block form %}
+{% if banner %}{{ ui.banner(*banner) }}{% endif %}
+<div class="stack tight"><h1>Welcome back</h1><p class="soft">Log in to see your lists.</p></div>
+<form class="stack" method="post" action="/login" novalidate>
+  {{ ui.csrf_field(csrf) }}<input type="hidden" name="next" value="{{ next }}">
+  {{ ui.field('email', 'Email', email or '', errors.email if errors else '', 'email', placeholder='you@example.com', autocomplete='email') }}
+  {{ ui.field('password', 'Password', '', errors.password if errors else '', 'password', placeholder='Your password', autocomplete='current-password') }}
+  <label class="check"><input type="checkbox" name="remember" checked><span class="box">{{ icon('check', 17) }}</span>Keep me logged in</label>
+  <button class="btn wide" data-busy="Logging in...">Log in</button>
+</form>
+<p class="center soft">New to Doto? <a class="link" href="/signup">Create an account</a></p>
+{% endblock %}

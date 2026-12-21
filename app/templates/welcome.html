@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "parts.html" as ui %}
+{% block title %}Welcome · Doto{% endblock %}
+{% block body %}
+<div class="site"><main class="solo" id="main" tabindex="-1"><div class="auth-box">
+  {{ ui.logo() }}
+  <div class="stack tight"><h1>Hi {{ name }}, what do you want to keep track of?</h1><p class="soft">Pick as many as you like. You can rename or delete them later.</p></div>
+  <form class="stack" method="post" action="/welcome">
+    {{ ui.csrf_field(csrf) }}
+    <div class="starters">
+      {% for starter, icon_name in starters.items() %}
+      <label><input type="checkbox" name="starter" value="{{ starter }}" {{ 'checked' if starter == 'Personal' }}><span class="tile">{{ icon(icon_name, 24) }}</span><span class="h3 grow">{{ starter }}</span><span class="box">{{ icon('check', 17) }}</span></label>
+      {% endfor %}
+    </div>
+    <button class="btn wide">Continue</button>
+  </form>
+  <p class="center"><a class="link" href="/lists">Skip, I will make my own</a></p>
+</div></main></div>
+{% endblock %}

@@ -1,6 +1,6 @@
 # Architecture
 
-**Status: proposed.** Nothing here is built yet. Python, Supabase and Railway are decided. FastAPI, Jinja and HTMX are the recommendation, and can still change before coding starts.
+This describes the core app as built. Stretch goals are added here as they ship.
 
 ## The pieces
 
@@ -26,10 +26,16 @@ Every form that changes something also carries a CSRF token.
 
 ```mermaid
 erDiagram
+  USERS ||--|| PROFILES : has
   USERS ||--o{ LISTS : owns
   LISTS ||--o{ ITEMS : contains
   USERS {
     uuid id PK "managed by Supabase Auth"
+  }
+  PROFILES {
+    uuid id PK, FK
+    text name
+    timestamptz created_at
   }
   LISTS {
     uuid id PK
@@ -44,20 +50,21 @@ erDiagram
     uuid user_id FK
     text text
     boolean is_done
-    date due_on "stretch"
-    integer position "stretch"
+    timestamptz done_at
     timestamptz created_at
   }
 ```
 
-- Deleting a list deletes its items.
+- Deleting a list deletes its items. Deleting an account deletes its profile, lists and items.
+- A person cannot have two lists with the same name, ignoring capitals.
+- `support_messages` holds what people send from the contact page. The app can add to it but never read it, and a daily job deletes messages older than 12 months.
 - `items (list_id, user_id)` references `lists (id, user_id)`, so an item can never sit in someone else's list.
 - Names and item text cannot be blank.
 - Open counts are calculated from the items, not stored, so they cannot drift.
 
 ## Keeping users apart
 
-Row level security is on for both tables, with policies for select, insert, update and delete that require `user_id = auth.uid()`. Doto queries the database **with the signed-in user's own token**, so those policies apply to every request.
+Row level security is on for every table. Lists and items have policies for select, insert, update and delete that require `user_id = auth.uid()`. Doto queries the database **with the signed-in user's own token**, so those policies apply to every request.
 
 The Supabase secret key skips row level security, so the core app does not use it. If a later feature needs it, that use gets its own review.
 
@@ -69,8 +76,11 @@ Someone else's list and a list that does not exist give the same "not found" pag
 | --- | --- | --- |
 | Sign up | `/signup` | Open |
 | Log in | `/login` | Open |
+| Starter lists | `/welcome` | Goes to `/login` |
 | My Lists | `/lists` | Goes to `/login` |
 | One list | `/lists/{id}` | Goes to `/login` |
+| Settings | `/settings` | Goes to `/login` |
+| Features, about, help, contact, privacy, terms | `/features`, `/about`, `/help`, `/contact`, `/privacy`, `/terms` | Open |
 | Not found and error | any | Open, shows no data |
 
 The full set of screens, including empty, loading and error states, is in the [Figma file](https://www.figma.com/design/xiUx1RRuxIsBdIVAYqcwTs/To-Do-List?node-id=0-1).

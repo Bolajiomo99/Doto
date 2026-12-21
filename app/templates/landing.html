@@ -1,0 +1,20 @@
+{% extends "site.html" %}
+{% block title %}Doto: a calm to-do list for every device{% endblock %}
+{% block main %}
+<div class="section hero">
+  <div class="stack"><h1 class="h0">Your lists, one task at a time.</h1><p class="lead">Doto keeps study, work and personal to-dos in simple lists. Add a task, tick it off, and find it again on any device.</p><div class="buttons"><a class="btn" href="/signup">Create a free account</a><a class="btn plain" href="/features">See the features</a></div></div>
+  <div class="card" role="img" aria-label="An example list called Study with three open tasks and two done">
+    <div class="panel-head"><span class="tile">{{ icon('graduation-cap', 30) }}</span><div class="title"><p class="h2">Study</p><p class="soft">5 tasks · 3 open</p></div></div>
+    <ul class="tasks">
+      {% for text, done in [('Revise Pharmacology notes', 0), ('Complete Mental Health case study', 0), ('Practice MCQs', 0), ('Read Human Behavior notes', 1), ('Update study timetable', 1)] %}
+      <li class="task {{ 'done' if done }}"><span class="box {{ 'on' if done }}">{{ icon('check', 17) }}</span><span class="words">{{ text }}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+<div class="section"><h2 class="h1">Everything a list needs</h2><div class="cards">
+  {{ ui.feature('list-checks', 'Lists that stay tidy', 'Create, rename and delete lists. Each one shows how many tasks are still open.') }}
+  {{ ui.feature('laptop', 'The same everywhere', 'Your lists are saved to your account, so your phone and laptop always match.') }}
+  {{ ui.feature('lock-keyhole', 'Yours alone', 'Nobody else on Doto can open or change your lists.') }}
+</div></div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "parts.html" as ui %}
+{% set links = [('lists', '/lists', 'house', 'My Lists'), ('settings', '/settings', 'settings', 'Settings')] %}
+{% block body %}
+<div class="app">
+  <nav class="side" aria-label="Main">
+    <svg class="wave" width="264" height="230" viewBox="0 0 264 230" aria-hidden="true"><path d="M0 30C50 10 100 60 150 88S230 108 264 100V230H0Z" fill="var(--wave1)" opacity=".55"/><path d="M0 84C60 60 110 110 160 124S230 140 264 136V230H0Z" fill="var(--wave2)" opacity=".45"/></svg>
+    <a href="/lists" aria-label="Doto, my lists">{{ ui.logo() }}</a>
+    <ul>
+      {% for key, href, icon_name, label in links %}
+      <li {% if loop.last %}class="last"{% endif %}><a class="nav" href="{{ href }}" {% if nav == key %}aria-current="page"{% endif %}>{{ icon(icon_name, 24) }}<span class="grow">{{ label }}</span></a></li>
+      {% endfor %}
+    </ul>
+    <a class="profile" href="/settings"><span class="avatar" aria-hidden="true">{{ name[0] | upper }}</span><span class="grow"><span class="bold">{{ name }}</span><br><span class="small soft">View profile</span></span>{{ icon('chevron-right', 20) }}</a>
+  </nav>
+  <main class="main" id="main" tabindex="-1">{% block main %}{% endblock %}</main>
+  <nav class="tabs" aria-label="Main, bottom bar">
+    {% for key, href, icon_name, label in links %}
+    {% if loop.index0 == links | length // 2 %}<a class="fab" href="/lists?dialog=new" aria-label="New list">{{ icon('plus', 26) }}</a>{% endif %}
+    <a class="tab" href="{{ href }}" {% if nav == key %}aria-current="page"{% endif %}>{{ icon(icon_name, 23) }}<span>{{ label }}</span></a>
+    {% endfor %}
+  </nav>
+</div>
+{% block dialog %}{% endblock %}
+{% endblock %}

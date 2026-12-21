@@ -1,0 +1,48 @@
+{% extends "app.html" %}
+{% block title %}Settings · Doto{% endblock %}
+{% set errors = errors or {} %}
+{% set tabs = [('profile', '/settings', 'user-round', 'Profile'), ('security', '/settings/security', 'lock-keyhole', 'Password and security'), ('data', '/settings/data', 'database', 'Your data')] %}
+{% block main %}
+<header><h1>Settings</h1><p class="soft">Manage your account and how Doto works.</p></header>
+<div class="settings">
+  <nav class="settings-nav" aria-label="Settings">{% for key, href, icon_name, label in tabs %}<a href="{{ href }}" {% if tab == key %}aria-current="page"{% endif %}>{{ icon(icon_name, 20) }}{{ label }}</a>{% endfor %}</nav>
+  <section class="card stack" aria-labelledby="tab-title">
+  {% if tab == 'profile' %}
+    <h2 id="tab-title">Profile</h2>
+    <form class="stack narrow" method="post" action="/settings/profile">
+      {{ ui.csrf_field(csrf) }}
+      {{ ui.field('name', 'Name', typed if typed is defined else name, error, maxlength=80, autocomplete='name') }}
+      <div class="field"><span class="label">Email</span><span>{{ user.email }}</span><span class="hint">You log in with this address.</span></div>
+      <div class="row wrap"><button class="btn">Save changes</button></div>
+    </form>
+    <form method="post" action="/logout" hx-boost="false">{{ ui.csrf_field(csrf) }}<button class="btn plain">{{ icon('log-out', 18) }}Log out</button></form>
+  {% elif tab == 'security' %}
+    <h2 id="tab-title">Password and security</h2>
+    <form class="stack narrow" method="post" action="/settings/password" novalidate>
+      {{ ui.csrf_field(csrf) }}<input class="hide" type="email" name="username" value="{{ user.email }}" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+      {{ ui.field('current', 'Current password', '', errors.current, 'password', autocomplete='current-password') }}
+      {{ ui.field('new', 'New password', '', errors.new, 'password', 'At least 8 characters', autocomplete='new-password') }}
+      {{ ui.field('again', 'Repeat new password', '', errors.again, 'password', autocomplete='new-password') }}
+      <div class="row wrap"><button class="btn">Save password</button></div>
+    </form>
+    <div class="setting"><div class="grow"><p class="bold">Other devices</p><p class="small soft">Log out everywhere except here.</p></div>
+      <form method="post" action="/settings/logout-others">{{ ui.csrf_field(csrf) }}<button class="btn plain small">Log out others</button></form></div>
+  {% elif tab == 'data' %}
+    <h2 id="tab-title">Your data</h2>
+    <div class="setting"><div class="grow"><p class="bold">Delete account</p><p class="small soft">Removes your account, lists and tasks for good.</p></div><a class="btn plain small danger-text" href="/settings/data?dialog=delete">{{ icon('trash-2', 18) }}Delete</a></div>
+  {% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block dialog %}
+{% if tab == 'data' and dialog == 'delete' %}
+<dialog open aria-labelledby="dialog-title" aria-describedby="dialog-text"><form class="stack" method="post" action="/settings/delete-account" hx-boost="false" novalidate>
+  {{ ui.csrf_field(csrf) }}
+  <span class="tile bad">{{ icon('triangle-alert', 28) }}</span>
+  <div class="stack tight"><h2 id="dialog-title">Delete your account?</h2><p class="soft" id="dialog-text">This deletes your {{ plural(totals.lists, 'list') }} and {{ plural(totals.total, 'task') }}. It cannot be undone.</p></div>
+  {{ ui.field('confirm', 'Type DELETE', '', errors.confirm, autocomplete='off', autocapitalize='characters') }}
+  {{ ui.field('password', 'Your password', '', errors.password, 'password', autocomplete='current-password') }}
+  <div class="dialog-buttons"><a class="btn plain" data-close href="/settings/data">Keep my account</a><button class="btn bad">Delete my account</button></div>
+</form></dialog>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "parts.html" as ui %}
+{% block body %}
+<div class="auth">
+  <aside class="brand" aria-hidden="true">
+    <svg class="wave" viewBox="0 0 600 340" preserveAspectRatio="none" height="340"><path d="M0 120C120 40 220 150 340 130S520 20 600 40V340H0Z" fill="#A65CF7" opacity=".45"/><path d="M0 220C140 150 260 250 390 220S540 150 600 160V340H0Z" fill="#B77BFA" opacity=".45"/></svg>
+    {{ ui.logo(white=true) }}
+    <div class="middle"><p class="h0">Stay organized, one task at a time.</p>
+    <ul><li>{{ icon('square-check-big', 24) }}<span class="struck">Finish the reading list</span></li><li>{{ icon('square-check-big', 24) }}<span class="struck">Book the dentist</span></li><li>{{ icon('square', 24) }}Plan next week</li></ul></div>
+  </aside>
+  <main id="main" tabindex="-1"><div class="auth-box"><a href="/" aria-label="Doto home">{{ ui.logo() }}</a>{% block form %}{% endblock %}</div></main>
+</div>
+{% endblock %}

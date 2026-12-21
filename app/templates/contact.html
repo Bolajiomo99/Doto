@@ -1,0 +1,14 @@
+{% extends "site.html" %}
+{% block title %}Contact support · Doto{% endblock %}
+{% block main %}
+{% set errors = errors or {} %}
+<div class="section"><form class="prose" method="post" action="/contact" novalidate>
+  {{ ui.csrf_field(csrf) }}
+  <div class="stack tight"><h1>Contact support</h1><p class="soft">Tell us what happened and we will reply by email.</p></div>
+  {% if banner %}{{ ui.banner(*banner) }}{% endif %}
+  {{ ui.field('email', 'Your email', email, errors.email, 'email', placeholder='you@example.com', autocomplete='email') }}
+  <div class="field"><label for="topic">What is it about?</label><select class="input" id="topic" name="topic" {% if errors.topic %}aria-invalid="true" aria-describedby="topic-note"{% endif %}><option value="">Choose one</option>{% for each in topics %}<option {{ 'selected' if each == topic }}>{{ each }}</option>{% endfor %}</select>{{ ui.error(errors.topic, 'topic-note') }}</div>
+  <div class="field"><label for="message">Message</label><textarea class="input" id="message" name="message" maxlength="4000" placeholder="What did you do, and what happened?" {% if errors.message %}aria-invalid="true" aria-describedby="message-note"{% endif %}>{{ message or '' }}</textarea>{{ ui.error(errors.message, 'message-note') }}</div>
+  <div class="buttons"><button class="btn" data-busy="Sending...">Send message</button></div>
+</form></div>
+{% endblock %}
