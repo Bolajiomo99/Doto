@@ -4,6 +4,8 @@
 {% set list_url = '/lists/' ~ current.id if current else '/lists' %}
 {% set shown = '?show=' ~ show if show != 'all' else '' %}
 {% set join = '&' if shown else '?' %}
+{% set open_ids = items | rejectattr('is_done') | map(attribute='id') | list %}
+{% set sortable = show != 'done' and open_ids | length > 1 %}
 
 {% macro list_menu(list, label) %}
 <details class="menu"><summary class="icon-btn" aria-label="{{ label }}">{{ icon('ellipsis', 24) }}</summary>
@@ -15,12 +17,14 @@
 </details>
 {% endmacro %}
 
-{% macro task(item) %}
+{% macro mover(item, way, icon_name) %}
+<form method="post" action="{{ list_url }}/items/{{ item.id }}/move">{{ ui.csrf_field(csrf) }}<input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="way" value="{{ way }}"><button>{{ icon(icon_name, 19) }}Move {{ way }}</button></form>
+{% endmacro %}
+
+{% macro task(item, first=false, last=false) %}
 <li class="task {{ 'done' if item.is_done }}" id="task-{{ item.id }}">
-  <form method="post" action="{{ list_url }}/items/{{ item.id }}/done">
-    {{ ui.csrf_field(csrf) }}<input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="done" value="{{ 'no' if item.is_done else 'yes' }}">
-    <button class="tick" id="tick-{{ item.id }}" role="checkbox" aria-checked="{{ 'true' if item.is_done else 'false' }}" aria-label="{{ item.text }}"><span class="box {{ 'on' if item.is_done }}">{{ icon('check', 17) }}</span></button>
-  </form>
+  {% if sortable and not item.is_done %}<button class="grip" id="grip-{{ item.id }}" type="button" data-js hidden aria-label="Move {{ item.text }}" aria-describedby="grip-help">{{ icon('grip-vertical', 20) }}</button>{% endif %}
+  {{ ui.tick(item, csrf, '', show) }}
   {% if editing == item.id %}
   <form class="edit" method="post" action="{{ list_url }}/items/{{ item.id }}/edit">
     {{ ui.csrf_field(csrf) }}<input type="hidden" name="show" value="{{ show }}">
@@ -30,9 +34,15 @@
   </form>
   {% else %}
   <span class="words">{{ item.text }}</span>
+  {% if item.due_on %}<div class="chips">{{ ui.due(item, today) }}</div>{% endif %}
   <details class="menu"><summary class="icon-btn" aria-label="Options for {{ item.text }}">{{ icon('ellipsis', 22) }}</summary>
     <div class="menu-items">
       <a href="{{ list_url }}{{ shown }}{{ join }}edit={{ item.id }}">{{ icon('pencil', 19) }}Edit task</a>
+      <a href="{{ list_url }}{{ shown }}{{ join }}dialog=due&item={{ item.id }}">{{ icon('calendar', 19) }}{{ 'Change' if item.due_on else 'Set' }} due date</a>
+      {% if not item.is_done %}
+      {% if not first %}{{ mover(item, 'up', 'chevron-up') }}{% endif %}
+      {% if not last %}{{ mover(item, 'down', 'chevron-down') }}{% endif %}
+      {% endif %}
       <a class="bad" href="{{ list_url }}{{ shown }}{{ join }}dialog=delete-item&item={{ item.id }}">{{ icon('trash-2', 19) }}Delete task</a>
     </div>
   </details>
@@ -51,7 +61,7 @@
   <div class="stat hot"><svg class="wave" width="130" height="64" viewBox="0 0 130 64" aria-hidden="true"><path d="M0 64C30 56 40 20 70 16S110 4 130 0V64Z" fill="#A65CF7" opacity=".45"/><path d="M30 64C55 60 65 40 90 36S120 30 130 26V64Z" fill="#B77BFA" opacity=".55"/></svg>{{ icon('square-check-big', 28) }}<p><strong>{{ totals.total }}</strong>Total tasks</p></div>
   <div class="stat">{{ icon('circle', 28) }}<p><strong>{{ totals.open }}</strong>Open</p></div>
   <div class="stat">{{ icon('circle-check', 28) }}<p><strong>{{ totals.done }}</strong>Completed</p></div>
-  <div class="stat">{{ icon('list-todo', 28) }}<p><strong>{{ totals.lists }}</strong>Lists</p></div>
+  <div class="stat">{{ icon('calendar', 28) }}<p><strong>{{ due_today }}</strong>Due today</p></div>
 </section>
 
 {% if not lists %}
@@ -81,8 +91,25 @@
       {{ list_menu(current, 'Options for this list') }}
     </div>
     {% if items %}
-    <ul class="tasks">{% for item in items %}{{ task(item) }}{% endfor %}</ul>
+    <nav class="seg" aria-label="Filter tasks">
+      {% for key, label, count in [('all', 'All', current.total_count), ('open', 'Open', current.open_count), ('done', 'Completed', current.total_count - current.open_count)] %}
+      <a href="{{ list_url }}{{ '?show=' ~ key if key != 'all' }}" {% if show == key %}aria-current="true"{% endif %}>{{ label }} ({{ count }})</a>
+      {% endfor %}
+    </nav>
+    {% if show == 'done' and shown_items %}<div class="row between"><span class="soft">{{ plural(shown_items | length, 'finished task') }}</span><a class="btn plain small" href="{{ list_url }}?show=done&dialog=clear">{{ icon('check-check', 18) }}Clear completed</a></div>{% endif %}
+    {% endif %}
+    {% if shown_items %}
+    <ul class="tasks" {% if sortable %}data-sortable{% endif %}>{% for item in shown_items %}{{ task(item, open_ids and item.id == open_ids[0], open_ids and item.id == open_ids[-1]) }}{% endfor %}</ul>
+    {% if sortable %}
+    <form id="order" method="post" action="{{ list_url }}/order" hidden>{{ ui.csrf_field(csrf) }}<input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="ids"></form>
+    <p class="hide" id="grip-help">Drag to move. With a keyboard, press Enter, use the up and down arrows, then press Enter again.</p>
+    <p class="hide" id="order-said" aria-live="assertive"></p>
+    {% endif %}
     <div class="fill"></div>
+    {% elif items and show == 'open' %}
+    {{ ui.empty('party-popper', 'Nothing open here', 'Every task in ' ~ current.name ~ ' is done.') }}
+    {% elif items %}
+    {{ ui.empty('circle-check', 'Nothing finished yet', 'Tick off a task and it will show up here.') }}
     {% else %}
     {{ ui.empty('clipboard-list', 'This list is empty', 'Add a task below to get going.') }}
     {% endif %}
@@ -130,6 +157,24 @@
   <div class="stack tight"><h2 id="dialog-title">Delete {{ current.name }}?</h2>
   <p class="soft" id="dialog-text">This deletes the list{% if current.total_count %} and its {{ plural(current.total_count, 'task') }}, {{ current.open_count }} of them still open{% endif %}. It cannot be undone.</p></div>
   <div class="dialog-buttons"><a class="btn plain" data-close autofocus href="{{ here }}">Keep list</a><button class="btn bad">Delete list</button></div>
+</form></dialog>
+{% elif dialog == 'clear' and chosen and current.total_count > current.open_count %}
+{% set finished = current.total_count - current.open_count %}
+<dialog open aria-labelledby="dialog-title" aria-describedby="dialog-text"><form class="stack" method="post" action="{{ here }}/clear">
+  {{ ui.csrf_field(csrf) }}
+  <span class="tile">{{ icon('check-check', 28) }}</span>
+  <div class="stack tight"><h2 id="dialog-title">Clear {{ plural(finished, 'completed task') }}?</h2>
+  <p class="soft" id="dialog-text">{{ 'It' if finished == 1 else 'They' }} will be deleted from {{ current.name }}. Your open tasks stay where they are.</p></div>
+  <div class="dialog-buttons"><a class="btn plain" data-close autofocus href="{{ here }}{{ shown }}">Keep {{ 'it' if finished == 1 else 'them' }}</a><button class="btn">Clear {{ 'task' if finished == 1 else 'tasks' }}</button></div>
+</form></dialog>
+{% elif dialog == 'due' and chosen_item %}
+<dialog open aria-labelledby="dialog-title" aria-describedby="dialog-text"><form class="stack" method="post" action="{{ list_url }}/items/{{ chosen_item.id }}/due" novalidate>
+  {{ ui.csrf_field(csrf) }}<input type="hidden" name="show" value="{{ show }}">
+  <div class="stack tight"><h2 id="dialog-title">Due date</h2><p class="soft" id="dialog-text">{{ chosen_item.text | truncate(120) }}</p></div>
+  <button class="hide" tabindex="-1" aria-hidden="true">Save date</button>
+  <div class="row wrap tight">{% for pick, label in [('today', 'Today'), ('tomorrow', 'Tomorrow'), ('next-week', 'Next week')] %}<button class="chip" name="pick" value="{{ pick }}">{{ label }}</button>{% endfor %}</div>
+  {{ ui.field('due_on', 'Or pick a date', chosen_item.due_on or '', error, 'date', min='2000-01-01', max='2100-12-31') }}
+  <div class="dialog-buttons"><a class="btn plain" data-close href="{{ list_url }}{{ shown }}">Cancel</a>{% if chosen_item.due_on %}<button class="btn plain" name="pick" value="none">Remove date</button>{% endif %}<button class="btn">Save date</button></div>
 </form></dialog>
 {% elif dialog == 'delete-item' and chosen_item %}
 <dialog open aria-labelledby="dialog-title" aria-describedby="dialog-text"><form class="stack" method="post" action="{{ list_url }}/items/{{ chosen_item.id }}/delete">

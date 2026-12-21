@@ -12,8 +12,8 @@ from pathlib import Path
 
 NAMES = """
 arrow-left arrow-up-down badge-check bell book-open briefcase bug calendar calendar-clock
-calendar-days camera car check check-check chevron-down chevron-left chevron-right circle
-circle-alert circle-check circle-question-mark clipboard-list clock clock-alert cloud-alert
+calendar-days camera car check check-check chevron-down chevron-left chevron-right chevron-up
+circle circle-alert circle-check circle-question-mark clipboard-list clock clock-alert cloud-alert
 code-xml corner-down-left database download dumbbell ellipsis ellipsis-vertical eye eye-off
 folder-input folder-search funnel gift globe graduation-cap grip-vertical hand heart-pulse
 history house info keyboard laptop link link-2-off list-checks list-plus list-todo

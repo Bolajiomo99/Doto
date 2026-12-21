@@ -19,6 +19,20 @@
 </div>
 {% endmacro %}
 
+{% macro tick(item, csrf, page='', show='') %}
+<form method="post" action="/lists/{{ item.list_id }}/items/{{ item.id }}/done">
+  {{ csrf_field(csrf) }}<input type="hidden" name="done" value="{{ 'no' if item.is_done else 'yes' }}">
+  {% if page %}<input type="hidden" name="from" value="{{ page }}">{% endif %}{% if show %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+  <button class="tick" id="tick-{{ item.id }}" role="checkbox" aria-checked="{{ 'true' if item.is_done else 'false' }}" aria-label="{{ item.text }}"><span class="box {{ 'on' if item.is_done }}">{{ icon('check', 17) }}</span></button>
+</form>
+{% endmacro %}
+
+{% macro due(item, today) %}
+{% set label = due_label(item.due_on, today) %}
+{% set late = label.startswith('Overdue') and not item.is_done %}
+<span class="chip {{ 'over' if late }}">{{ icon('circle-alert' if late else 'calendar', 16) }}<span class="hide">Due </span>{{ label if late or not label.startswith('Overdue') else label[9:] }}</span>
+{% endmacro %}
+
 {% macro banner(kind, icon_name, strong, text) %}
 <div class="banner {{ kind }}" role="{{ 'alert' if kind == 'bad' else 'status' }}">{{ icon(icon_name, 20) }}<p>{% if strong %}<strong>{{ strong }}</strong> {% endif %}{{ text }}</p></div>
 {% endmacro %}

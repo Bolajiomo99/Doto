@@ -3,9 +3,9 @@
 from fastapi import APIRouter, Request
 
 from ..security import TryLimit
-from ..session import end_session, start_session
+from ..session import end_session, set_cookie, start_session
 from ..supabase import Auth, SupabaseError
-from ..web import flash, go, render
+from ..web import THEMES, flash, go, render
 from .auth import password_error, text
 from .lists import SignedIn, my_lists, my_name, totals
 
@@ -18,7 +18,8 @@ async def page(request: Request, user, tab: str, status: int = 200, **context):
     context.setdefault("dialog", request.query_params.get("dialog", ""))
     if tab == "data":
         context["totals"] = totals(await my_lists(user))
-    return render(request, "settings.html", status, user=user, tab=tab, nav="settings", **context)
+    context.update(user=user, tab=tab, nav="settings", THEMES=THEMES)
+    return render(request, "settings.html", status, **context)
 
 
 async def check_password(user, password: str) -> tuple[dict | None, str]:
@@ -46,6 +47,19 @@ async def settings_page(request: Request, user: SignedIn):
 @router.get("/security")
 async def security_page(request: Request, user: SignedIn):
     return await page(request, user, "security")
+
+
+@router.get("/appearance")
+async def appearance_page(request: Request, user: SignedIn):
+    return await page(request, user, "appearance")
+
+
+@router.post("/appearance")
+async def save_appearance(request: Request, user: SignedIn):
+    theme = text(await request.form(), "theme")
+    response = go("/settings/appearance")
+    set_cookie(response, "theme", theme if theme in THEMES else "auto", 60 * 60 * 24 * 365)
+    return flash(response, "Appearance saved")
 
 
 @router.get("/data")

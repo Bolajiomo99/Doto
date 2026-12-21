@@ -1,7 +1,7 @@
 {% extends "app.html" %}
 {% block title %}Settings · Doto{% endblock %}
 {% set errors = errors or {} %}
-{% set tabs = [('profile', '/settings', 'user-round', 'Profile'), ('security', '/settings/security', 'lock-keyhole', 'Password and security'), ('data', '/settings/data', 'database', 'Your data')] %}
+{% set tabs = [('profile', '/settings', 'user-round', 'Profile'), ('security', '/settings/security', 'lock-keyhole', 'Password and security'), ('appearance', '/settings/appearance', 'sun-moon', 'Appearance'), ('data', '/settings/data', 'database', 'Your data')] %}
 {% block main %}
 <header><h1>Settings</h1><p class="soft">Manage your account and how Doto works.</p></header>
 <div class="settings">
@@ -27,6 +27,18 @@
     </form>
     <div class="setting"><div class="grow"><p class="bold">Other devices</p><p class="small soft">Log out everywhere except here.</p></div>
       <form method="post" action="/settings/logout-others">{{ ui.csrf_field(csrf) }}<button class="btn plain small">Log out others</button></form></div>
+  {% elif tab == 'appearance' %}
+    <h2 id="tab-title">Appearance</h2>
+    <form class="stack" method="post" action="/settings/appearance" hx-boost="false">
+      {{ ui.csrf_field(csrf) }}
+      <fieldset><legend class="hide">Colours</legend><div class="themes">
+        {% for key, label in THEMES.items() %}
+        <label><span class="sample {{ key }}" aria-hidden="true"><i></i><i></i><i></i></span><span class="row"><input type="radio" name="theme" value="{{ key }}" {{ 'checked' if theme == key }}><span class="bold">{{ label }}</span></span></label>
+        {% endfor %}
+      </div></fieldset>
+      <p class="hint">This is remembered on this device only.</p>
+      <div class="row wrap"><button class="btn">Save</button></div>
+    </form>
   {% elif tab == 'data' %}
     <h2 id="tab-title">Your data</h2>
     <div class="setting"><div class="grow"><p class="bold">Delete account</p><p class="small soft">Removes your account, lists and tasks for good.</p></div><a class="btn plain small danger-text" href="/settings/data?dialog=delete">{{ icon('trash-2', 18) }}Delete</a></div>
