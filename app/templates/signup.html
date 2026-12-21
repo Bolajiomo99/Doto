@@ -1,14 +1,15 @@
 {% extends "auth.html" %}
 {% block title %}Sign up · Doto{% endblock %}
 {% block form %}
+{% set onward = '?next=' ~ (next | urlencode) if next and next != '/lists' else '' %}
 {% if banner %}{{ ui.banner(*banner) }}{% endif %}
 <div class="stack tight"><h1>Create your account</h1><p class="soft">Free, and ready in a minute.</p></div>
 <form class="stack" method="post" action="/signup" novalidate>
-  {{ ui.csrf_field(csrf) }}
+  {{ ui.csrf_field(csrf) }}<input type="hidden" name="next" value="{{ next }}">
   {{ ui.field('name', 'Name', name or '', errors.name if errors else '', placeholder='Your name', autocomplete='name', maxlength=80) }}
   <div class="stack tight">
   {{ ui.field('email', 'Email', email or '', 'This email already has an account.' if errors and errors.email_used else (errors.email if errors else ''), 'email', placeholder='you@example.com', autocomplete='email') }}
-  {% if errors and errors.email_used %}<a class="link small" href="/login">Log in instead</a>{% endif %}
+  {% if errors and errors.email_used %}<a class="link small" href="/login{{ onward }}">Log in instead</a>{% endif %}
   </div>
   <div class="stack tight">
   {{ ui.field('password', 'Password', '', errors.password if errors else '', 'password', placeholder='At least 8 characters', autocomplete='new-password') }}
@@ -17,5 +18,5 @@
   <button class="btn wide" data-busy="Creating account...">Create account</button>
   <p class="small soft">By creating an account, you accept the <a class="link" href="/terms">Terms of service</a> and <a class="link" href="/privacy">Privacy policy</a>.</p>
 </form>
-<p class="center soft">Already have an account? <a class="link" href="/login">Log in</a></p>
+<p class="center soft">Already have an account? <a class="link" href="/login{{ onward }}">Log in</a></p>
 {% endblock %}

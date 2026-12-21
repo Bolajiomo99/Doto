@@ -27,6 +27,10 @@
 </form>
 {% endmacro %}
 
+{% macro ticked(item) %}
+<span class="tick still" role="img" aria-label="{{ 'Done' if item.is_done else 'Not done' }}"><span class="box {{ 'on' if item.is_done }}">{{ icon('check', 17) if item.is_done }}</span></span>
+{% endmacro %}
+
 {% macro due(item, today) %}
 {% set label = due_label(item.due_on, today) %}
 {% set late = label.startswith('Overdue') and not item.is_done %}

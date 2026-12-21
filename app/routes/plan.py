@@ -13,6 +13,12 @@ WITH_LIST = "*,lists(name,icon)"
 COMPLETED_SHOWN = 200
 
 
+async def view_only(user) -> set[str]:
+    """Lists shared with this person that they may look at but not change."""
+    rows = await user.db.select("list_summaries", select="id", can_edit="is.false")
+    return {row["id"] for row in rows}
+
+
 def long_date(day: date) -> str:
     return f"{day:%A}, {day:%B} {day.day}"
 
@@ -20,8 +26,9 @@ def long_date(day: date) -> str:
 @router.get("/today")
 async def today_page(request: Request, user: SignedIn):
     today = local_today(request)
-    name, items = await asyncio.gather(
+    name, locked, items = await asyncio.gather(
         my_name(user),
+        view_only(user),
         user.db.select(
             "items",
             select=WITH_LIST,
@@ -37,7 +44,7 @@ async def today_page(request: Request, user: SignedIn):
         groups[title].append(item)
     return render(
         request, "plan.html", user=user, name=name, nav="today", title="Today",
-        subtitle=long_date(today), today=today, overdue=len(groups["Overdue"]),
+        subtitle=long_date(today), today=today, locked=locked, overdue=len(groups["Overdue"]),
         groups={title: rows for title, rows in groups.items() if rows},
     )  # fmt: skip
 
@@ -54,8 +61,9 @@ async def move_overdue_to_today(request: Request, user: SignedIn):
 @router.get("/completed")
 async def completed_page(request: Request, user: SignedIn):
     today = local_today(request)
-    name, items = await asyncio.gather(
+    name, locked, items = await asyncio.gather(
         my_name(user),
+        view_only(user),
         user.db.select(
             "items", select=WITH_LIST, is_done="is.true", order="done_at.desc,id",
             limit=str(COMPLETED_SHOWN),
@@ -73,6 +81,7 @@ async def completed_page(request: Request, user: SignedIn):
     more = "The last " if len(items) == COMPLETED_SHOWN else ""
     return render(
         request, "plan.html", user=user, name=name, nav="completed", title="Completed",
-        subtitle=f"{more}{plural(len(items), 'task')} finished", today=today, overdue=0,
+        subtitle=f"{more}{plural(len(items), 'task')} finished", today=today, locked=locked,
+        overdue=0,
         groups={title: rows for title, rows in groups.items() if rows},
     )  # fmt: skip

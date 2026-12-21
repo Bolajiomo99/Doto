@@ -40,6 +40,20 @@
     ],
     "tip": "Prefer dark mode? Open Settings, then Appearance."
   },
+  "share-a-list": {
+    "icon": "users-round",
+    "topic": "Sharing",
+    "summary": "Invite people, and choose what they can do",
+    "title": "Share a list",
+    "intro": "Share one list with up to 20 people. They see that list and nothing else.",
+    "steps": [
+      "Open the list, choose the menu button at its top right, then Share list.",
+      "Type the person's email address, choose Can edit or Can view, and press Invite.",
+      "Copy the link and send it to them. It works once, for 7 days, and only for that email address.",
+      "They open the link, log in or sign up with that address, and choose Join list."
+    ],
+    "tip": "Open Share list again to change what someone can do, or to remove them. To stop seeing a list someone shares with you, choose Leave list in its menu."
+  },
   "account-security": {
     "icon": "lock-keyhole",
     "topic": "Account and security",

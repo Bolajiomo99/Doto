@@ -24,6 +24,9 @@ signup_by_address = TryLimit(limit=20, window=3600)
 
 BANNERS = {
     "private": ("", "lock-keyhole", "", "Log in to open that page."),
+    "invited": (
+        "", "users-round", "You have an invitation.", "Log in or create an account to see it.",
+    ),
     "expired": (
         "warn", "clock-alert", "Your session ended.", "Log in again to pick up where you left off.",
     ),
@@ -113,10 +116,10 @@ async def log_in(request: Request):
 
 
 @router.get("/signup")
-async def signup_page(request: Request):
+async def signup_page(request: Request, next: str = ""):
     if await find_user(request):
-        return go("/lists")
-    return render(request, "signup.html")
+        return go(safe_next(next))
+    return render(request, "signup.html", next=safe_next(next))
 
 
 @router.post("/signup")
@@ -124,7 +127,7 @@ async def sign_up(request: Request):
     form = await request.form()
     name = " ".join(text(form, "name").split())
     email, password = text(form, "email").strip().lower(), text(form, "password")
-    page = {"name": name, "email": email}
+    page = {"name": name, "email": email, "next": safe_next(text(form, "next"))}
 
     errors = {}
     if not name:
@@ -161,7 +164,7 @@ async def sign_up(request: Request):
         return render(request, "signup.html", 422, errors=errors, **page)
 
     if result.get("access_token"):
-        response = go("/welcome")
+        response = go("/welcome" if page["next"] == "/lists" else page["next"])
         start_session(response, result)
         return response
 

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "parts.html" as ui %}
+{% block title %}Invitation · Doto{% endblock %}
+{% block body %}
+<div class="site"><main class="solo" id="main" tabindex="-1"><a href="/" aria-label="Doto home">{{ ui.logo() }}</a>
+{% if invite.state == 'ready' %}
+{% call ui.empty('users-round', invite.owner_name ~ ' invited you to ' ~ invite.list_name, 'You will be able to ' ~ ('add, edit and tick off tasks in' if invite.can_edit else 'see the tasks in') ~ ' this list. ' ~ invite.owner_name ~ ' will see your name and email address.', 'h1') %}
+<form class="stack narrow" method="post" action="/join/{{ token }}">{{ ui.csrf_field(csrf) }}<button class="btn wide" name="answer" value="yes">Join list</button><button class="btn plain wide" name="answer" value="no">No thanks</button></form>
+{% endcall %}
+{% else %}
+{% call ui.empty('mail', 'This invitation is for another email address', 'You are logged in as ' ~ user.email ~ '. Log out, then open the link again and use the address it was made for.', 'h1') %}
+<form class="stack narrow" method="post" action="/logout" hx-boost="false">{{ ui.csrf_field(csrf) }}<button class="btn wide">Log out</button><a class="btn plain wide" href="/lists">Go to my lists</a></form>
+{% endcall %}
+{% endif %}
+</main></div>
+{% endblock %}

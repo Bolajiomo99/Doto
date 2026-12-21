@@ -80,11 +80,17 @@ def due_label(due: str, today: date) -> str:
     return f"{day:%A}" if day < today + timedelta(days=7) else short
 
 
+def short_date(moment: str) -> str:
+    day = datetime.fromisoformat(moment)
+    return f"{day:%b} {day.day}"
+
+
 templates.env.globals.update(
     static=static,
     icon=icon,
     plural=plural,
     due_label=due_label,
+    short_date=short_date,
     LIST_ICONS=LIST_ICONS,
     base_url=get_settings,
 )

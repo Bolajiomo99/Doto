@@ -19,6 +19,7 @@ from app.config import get_settings  # noqa: E402
 from app.main import app  # noqa: E402
 from app.routes import auth, public  # noqa: E402
 from app.routes import settings as settings_routes  # noqa: E402
+from app.routes import share as share_routes  # noqa: E402
 
 if not re.match(r"https?://(localhost|127\.0\.0\.1)[:/]", get_settings().supabase_url + "/"):
     pytest.exit("SUPABASE_URL is not on this machine. Tests only run against a local Supabase.")
@@ -58,6 +59,16 @@ class Person(TestClient):
         rows = self.api("GET", f"items?select=id,text&list_id=eq.{list_id}").json()
         return next(row["id"] for row in rows if row["text"] == text)
 
+    def invite(self, list_id: str, other: "Person", role: str = "edit") -> str:
+        """Invite someone and give back the path of their link."""
+        page = self.submit(f"/lists/{list_id}/share", email=other.email, role=role)
+        assert page.status_code == 200, page.text
+        return re.search(r"/join/[\w-]+", page.text).group(0)
+
+    def share(self, list_id: str, other: "Person", role: str = "edit") -> None:
+        page = other.submit(self.invite(list_id, other, role), answer="yes")
+        assert page.url.path == f"/lists/{list_id}", page.text
+
     def api(self, method: str, path: str, **kwargs):
         """Go round the app and call Supabase directly, as an attacker would."""
         import httpx
@@ -83,6 +94,7 @@ def no_limits_between_tests():
         auth.signup_by_address,
         public.messages_by_address,
         settings_routes.password_checks,
+        share_routes.invites_by_person,
     )
     for limit in limits:
         limit._tries.clear()
@@ -107,3 +119,10 @@ def tobi(running_app):
     person = Person(app)
     person.portal = running_app.portal
     return person.sign_up("Tobi")
+
+
+@pytest.fixture
+def musa(running_app):
+    person = Person(app)
+    person.portal = running_app.portal
+    return person.sign_up("Musa")
