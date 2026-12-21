@@ -1,6 +1,13 @@
 # Working on Doto
 
-Only [@Bolajiomo99](https://github.com/Bolajiomo99) can write to this repository.
+Only [@Bolajiomo99](https://github.com/Bolajiomo99) can write to this repository. GitHub enforces it with two rulesets:
+
+| Ruleset | Applies to | What it does | Who can skip it |
+| --- | --- | --- | --- |
+| Only the owner can change branches | Every branch | Blocks creating, updating, force-pushing and deleting | Repository admin, which is the owner |
+| Protect main | `main` | Blocks deletion, force pushes and merge commits | Nobody, the owner included |
+
+Because merge commits are blocked on `main`, merge pull requests with **Squash** or **Rebase**.
 
 ## Order of work
 
