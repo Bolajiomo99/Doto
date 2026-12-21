@@ -1,0 +1,6 @@
+{% extends "site.html" %}
+{% block title %}{{ page.title }} · Doto{% endblock %}
+{% block main %}
+<div class="section"><div class="prose"><div class="stack tight"><h1>{{ page.title }}</h1><p class="soft">{{ page.updated }}</p></div>
+{% for heading, paragraphs in page.sections %}<section class="stack tight"><h2 class="h3">{{ heading }}</h2>{% for text in paragraphs %}<p class="lead">{{ text | replace('Contact support page', '<a class="link" href="/contact">Contact support page</a>' | safe) }}</p>{% endfor %}</section>{% endfor %}</div></div>
+{% endblock %}

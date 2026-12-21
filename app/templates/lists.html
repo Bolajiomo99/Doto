@@ -1,0 +1,143 @@
+{% extends "app.html" %}
+{% block title %}{{ current.name ~ ' · Doto' if chosen else 'My Lists · Doto' }}{% endblock %}
+{% set here = '/lists/' ~ current.id if chosen else '/lists' %}
+{% set list_url = '/lists/' ~ current.id if current else '/lists' %}
+{% set shown = '?show=' ~ show if show != 'all' else '' %}
+{% set join = '&' if shown else '?' %}
+
+{% macro list_menu(list, label) %}
+<details class="menu"><summary class="icon-btn" aria-label="{{ label }}">{{ icon('ellipsis', 24) }}</summary>
+  <div class="menu-items">
+    <a href="/lists/{{ list.id }}?dialog=rename">{{ icon('pencil', 19) }}Rename list</a>
+    <a href="/lists/{{ list.id }}?dialog=icon">{{ icon('palette', 19) }}Change icon</a>
+    <a class="bad" href="/lists/{{ list.id }}?dialog=delete">{{ icon('trash-2', 19) }}Delete list</a>
+  </div>
+</details>
+{% endmacro %}
+
+{% macro task(item) %}
+<li class="task {{ 'done' if item.is_done }}" id="task-{{ item.id }}">
+  <form method="post" action="{{ list_url }}/items/{{ item.id }}/done">
+    {{ ui.csrf_field(csrf) }}<input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="done" value="{{ 'no' if item.is_done else 'yes' }}">
+    <button class="tick" id="tick-{{ item.id }}" role="checkbox" aria-checked="{{ 'true' if item.is_done else 'false' }}" aria-label="{{ item.text }}"><span class="box {{ 'on' if item.is_done }}">{{ icon('check', 17) }}</span></button>
+  </form>
+  {% if editing == item.id %}
+  <form class="edit" method="post" action="{{ list_url }}/items/{{ item.id }}/edit">
+    {{ ui.csrf_field(csrf) }}<input type="hidden" name="show" value="{{ show }}">
+    <input class="input" name="text" value="{{ edit_typed if edit_typed is defined else item.text }}" maxlength="500" aria-label="Task text" autocomplete="off" autofocus {% if edit_error %}aria-invalid="true" aria-describedby="edit-error"{% endif %}>
+    <button class="btn small">Save</button><a class="btn plain small" data-close href="{{ list_url }}{{ shown }}">Cancel</a>
+    {{ ui.error(edit_error, 'edit-error') }}
+  </form>
+  {% else %}
+  <span class="words">{{ item.text }}</span>
+  <details class="menu"><summary class="icon-btn" aria-label="Options for {{ item.text }}">{{ icon('ellipsis', 22) }}</summary>
+    <div class="menu-items">
+      <a href="{{ list_url }}{{ shown }}{{ join }}edit={{ item.id }}">{{ icon('pencil', 19) }}Edit task</a>
+      <a class="bad" href="{{ list_url }}{{ shown }}{{ join }}dialog=delete-item&item={{ item.id }}">{{ icon('trash-2', 19) }}Delete task</a>
+    </div>
+  </details>
+  {% endif %}
+</li>
+{% endmacro %}
+
+{% block main %}
+<div class="stack {{ 'chosen' if chosen else 'unchosen' }}">
+<header class="top">
+  <div class="greet"><p class="lead">{{ greeting }}</p><h1>{{ name }} 👋</h1><p class="soft">Stay organized, one task at a time.</p></div>
+  <a class="avatar" href="/settings" aria-label="Your profile">{{ name[0] | upper }}</a>
+</header>
+
+<section class="stats" aria-label="Totals">
+  <div class="stat hot"><svg class="wave" width="130" height="64" viewBox="0 0 130 64" aria-hidden="true"><path d="M0 64C30 56 40 20 70 16S110 4 130 0V64Z" fill="#A65CF7" opacity=".45"/><path d="M30 64C55 60 65 40 90 36S120 30 130 26V64Z" fill="#B77BFA" opacity=".55"/></svg>{{ icon('square-check-big', 28) }}<p><strong>{{ totals.total }}</strong>Total tasks</p></div>
+  <div class="stat">{{ icon('circle', 28) }}<p><strong>{{ totals.open }}</strong>Open</p></div>
+  <div class="stat">{{ icon('circle-check', 28) }}<p><strong>{{ totals.done }}</strong>Completed</p></div>
+  <div class="stat">{{ icon('list-todo', 28) }}<p><strong>{{ totals.lists }}</strong>Lists</p></div>
+</section>
+
+{% if not lists %}
+<section class="board bare"><div class="card">
+  {% call ui.empty('list-plus', 'No lists yet', 'Make a list for anything you want to keep track of.') %}<a class="btn" href="/lists?dialog=new">{{ icon('plus', 18) }}Create your first list</a>{% endcall %}
+</div></section>
+{% else %}
+<div class="board">
+  <section class="lists" aria-labelledby="lists-title">
+    <div class="row between"><div class="row"><h2 id="lists-title">My Lists</h2><span class="pill">{{ lists | length }}</span></div><a class="btn small" href="{{ here }}?dialog=new">{{ icon('plus', 18) }}New List</a></div>
+    <ul>
+      {% for list in lists %}
+      <li class="list-card {{ 'on' if list.id == current.id }}">
+        <span class="tile">{{ icon(list.icon, 28) }}</span>
+        <div class="grow"><a class="name h3" href="/lists/{{ list.id }}" {% if chosen and list.id == current.id %}aria-current="page"{% endif %}>{{ list.name }}</a><p class="soft">{{ plural(list.total_count, 'task') }} · {{ list.open_count }} open</p></div>
+        {{ list_menu(list, 'Options for the list ' ~ list.name) }}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="panel-title">
+    <div class="row between panel-back"><a class="row bold" href="/lists">{{ icon('chevron-left', 24) }}My Lists</a></div>
+    <div class="panel-head">
+      <span class="tile">{{ icon(current.icon, 32) }}</span>
+      <div class="title"><h2 id="panel-title">{{ current.name }}</h2><p class="soft">{{ plural(current.total_count, 'task') }} · {{ current.open_count }} open</p></div>
+      {{ list_menu(current, 'Options for this list') }}
+    </div>
+    {% if items %}
+    <ul class="tasks">{% for item in items %}{{ task(item) }}{% endfor %}</ul>
+    <div class="fill"></div>
+    {% else %}
+    {{ ui.empty('clipboard-list', 'This list is empty', 'Add a task below to get going.') }}
+    {% endif %}
+    <form method="post" action="{{ list_url }}/items" class="stack tight">
+      {{ ui.csrf_field(csrf) }}<input type="hidden" name="show" value="{{ show }}">
+      <div class="add"><span class="plus">{{ icon('plus', 19) }}</span>
+        <input id="new-task" name="text" value="{{ add_typed or '' }}" placeholder="Add a new task..." aria-label="New task" maxlength="500" autocomplete="off" enterkeyhint="done" {% if add_error %}aria-invalid="true" aria-describedby="add-error"{% endif %}>
+        <button aria-label="Add task">{{ icon('send', 22) }}</button></div>
+      {{ ui.error(add_error, 'add-error') }}
+    </form>
+  </section>
+</div>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block dialog %}
+{% set chosen_item = items | selectattr('id', 'equalto', picked) | first %}
+{% if dialog == 'new' %}
+<dialog open aria-labelledby="dialog-title"><form class="stack" method="post" action="/lists">
+  {{ ui.csrf_field(csrf) }}
+  <h2 id="dialog-title">New list</h2>
+  {{ ui.field('name', 'List name', typed or '', error, placeholder='For example, Groceries', maxlength=80, autocomplete='off', autofocus='', id='list-name') }}
+  {{ ui.icon_picker(typed_icon or 'list-todo') }}
+  <div class="dialog-buttons"><a class="btn plain" data-close href="{{ here }}">Cancel</a><button class="btn">Create list</button></div>
+</form></dialog>
+{% elif dialog == 'rename' and chosen %}
+<dialog open aria-labelledby="dialog-title"><form class="stack" method="post" action="{{ here }}/rename">
+  {{ ui.csrf_field(csrf) }}
+  <h2 id="dialog-title">Rename list</h2>
+  {{ ui.field('name', 'List name', typed if typed is defined else current.name, error, maxlength=80, autocomplete='off', autofocus='', id='list-name') }}
+  <div class="dialog-buttons"><a class="btn plain" data-close href="{{ here }}">Cancel</a><button class="btn">Save name</button></div>
+</form></dialog>
+{% elif dialog == 'icon' and chosen %}
+<dialog open aria-labelledby="dialog-title"><form class="stack" method="post" action="{{ here }}/icon">
+  {{ ui.csrf_field(csrf) }}
+  <h2 id="dialog-title">Change icon</h2>
+  {{ ui.icon_picker(current.icon) }}
+  <div class="dialog-buttons"><a class="btn plain" data-close href="{{ here }}">Cancel</a><button class="btn">Save icon</button></div>
+</form></dialog>
+{% elif dialog == 'delete' and chosen %}
+<dialog open aria-labelledby="dialog-title" aria-describedby="dialog-text"><form class="stack" method="post" action="{{ here }}/delete">
+  {{ ui.csrf_field(csrf) }}
+  <span class="tile bad">{{ icon('trash-2', 28) }}</span>
+  <div class="stack tight"><h2 id="dialog-title">Delete {{ current.name }}?</h2>
+  <p class="soft" id="dialog-text">This deletes the list{% if current.total_count %} and its {{ plural(current.total_count, 'task') }}, {{ current.open_count }} of them still open{% endif %}. It cannot be undone.</p></div>
+  <div class="dialog-buttons"><a class="btn plain" data-close autofocus href="{{ here }}">Keep list</a><button class="btn bad">Delete list</button></div>
+</form></dialog>
+{% elif dialog == 'delete-item' and chosen_item %}
+<dialog open aria-labelledby="dialog-title" aria-describedby="dialog-text"><form class="stack" method="post" action="{{ list_url }}/items/{{ chosen_item.id }}/delete">
+  {{ ui.csrf_field(csrf) }}<input type="hidden" name="show" value="{{ show }}">
+  <span class="tile bad">{{ icon('trash-2', 28) }}</span>
+  <div class="stack tight"><h2 id="dialog-title">Delete this task?</h2>
+  <p class="soft" id="dialog-text">“{{ chosen_item.text | truncate(120) }}” will be removed from {{ current.name }}.</p></div>
+  <div class="dialog-buttons"><a class="btn plain" data-close autofocus href="{{ list_url }}{{ shown }}">Keep task</a><button class="btn bad">Delete task</button></div>
+</form></dialog>
+{% endif %}
+{% endblock %}

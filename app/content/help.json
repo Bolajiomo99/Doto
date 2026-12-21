@@ -1,0 +1,55 @@
+{
+  "make-a-list": {
+    "icon": "user-round-plus",
+    "topic": "Getting started",
+    "summary": "Sign up, make a list, add your first task",
+    "title": "Make your first list",
+    "intro": "It takes under a minute.",
+    "steps": [
+      "Sign up with your name, email and a password.",
+      "Pick a few starter lists, or choose New List and type a name.",
+      "Open the list, type a task in the box at the bottom and press Enter.",
+      "Tick the box beside a task when it is done."
+    ],
+    "tip": "Your lists are saved to your account, so they are there on every device you log in on."
+  },
+  "change-a-list": {
+    "icon": "list-checks",
+    "topic": "Lists and tasks",
+    "summary": "Rename, change and delete",
+    "title": "Change or delete a list or task",
+    "intro": "Every list and task has a menu button with three dots.",
+    "steps": [
+      "Open the list and choose the menu button at its top right to rename it, change its icon or delete it.",
+      "Choose the menu button beside a task to edit or delete it.",
+      "Tick a task again to mark it as not done."
+    ],
+    "tip": "Deleting a list also deletes its tasks and cannot be undone. A deleted task can be brought back with Undo for a minute."
+  },
+  "account-security": {
+    "icon": "lock-keyhole",
+    "topic": "Account and security",
+    "summary": "Password, devices and logging out",
+    "title": "Keep your account safe",
+    "intro": "Everything here is in Settings, under Password and security.",
+    "steps": [
+      "Choose a new password by typing your current one first. Every other device is logged out.",
+      "Use Log out of all other devices if you left Doto open somewhere.",
+      "On a shared computer, untick Keep me logged in before you log in."
+    ],
+    "tip": "Nobody from Doto will ever ask for your password."
+  },
+  "your-data": {
+    "icon": "database",
+    "topic": "Your data",
+    "summary": "What is kept, and deleting everything",
+    "title": "Delete your account and data",
+    "intro": "You can remove everything yourself, at any time.",
+    "steps": [
+      "Open Settings, then Your data.",
+      "Choose Delete account.",
+      "Type DELETE and your password to confirm."
+    ],
+    "tip": "Your profile, lists and tasks are removed straight away. This cannot be undone."
+  }
+}

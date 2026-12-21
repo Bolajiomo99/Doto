@@ -1,0 +1,11 @@
+{% extends "site.html" %}
+{% block title %}About · Doto{% endblock %}
+{% block main %}
+<div class="section"><div class="prose"><h1 class="h0">Built in the open</h1><p class="lead">Doto is a to-do list app you can use, read and improve. The full source code is public under the MIT licence.</p>
+<div class="buttons"><a class="btn" href="https://github.com/Bolajiomo99/Doto">View on GitHub</a><a class="btn plain" href="https://github.com/Bolajiomo99/Doto#readme">Read the setup guide</a></div></div>
+<div class="cards">
+  {{ ui.feature('code-xml', 'Read the code', 'See how lists, tasks and sign-in work from end to end.') }}
+  {{ ui.feature('laptop', 'Run it yourself', 'The README takes you from clone to a running app.') }}
+  {{ ui.feature('bug', 'Report a problem', 'Open an issue on GitHub and say what you expected to happen.') }}
+</div></div>
+{% endblock %}

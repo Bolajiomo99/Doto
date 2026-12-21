@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Doto{% endblock %}</title>
+  <meta name="description" content="{% block description %}Doto keeps study, work and personal to-dos in simple lists, the same on every device.{% endblock %}">
+  <meta name="theme-color" content="#7e30e3">
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true,"defaultSettleDelay":0,"historyCacheSize":0,"refreshOnHistoryMiss":true,"scrollIntoViewOnBoost":false,"timeout":15000,"responseHandling":[{"code":"204","swap":false},{"code":".*","swap":true}]}'>
+  <link rel="icon" href="{{ static('logo.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/noto-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ static('app.css') }}">
+  <script src="{{ static('htmx.min.js') }}" defer></script>
+  <script src="{{ static('app.js') }}" defer></script>
+</head>
+<body hx-boost="true">
+  <a class="btn skip" href="#main" hx-boost="false">Skip to content</a>
+  {% block body %}{% endblock %}
+  <div class="toast" id="offline" role="alert" hidden>{{ icon('wifi-off', 21) }}<span class="grow">You are offline. That change was not saved.</span></div>
+  {% if toast %}
+  <div class="toast" role="status">
+    {{ icon(toast.icon, 21) }}<span class="grow">{{ toast.text }}</span>
+    {% if toast.undo %}
+    <form method="post" action="/undo"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="undo" value="{{ toast.undo }}"><button>Undo</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</body>
+</html>

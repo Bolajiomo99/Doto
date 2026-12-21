@@ -1,0 +1,8 @@
+{% extends "site.html" %}
+{% block title %}{{ article.title }} · Doto{% endblock %}
+{% block main %}
+<div class="section"><div class="prose"><a class="row link" href="/help">{{ icon('arrow-left', 18) }}Help centre</a><h1>{{ article.title }}</h1><p class="lead">{{ article.intro }}</p>
+<ol class="steps">{% for step in article.steps %}<li><span class="pill" aria-hidden="true">{{ loop.index }}</span><span>{{ step }}</span></li>{% endfor %}</ol>
+{{ ui.banner('', 'info', '', article.tip) }}
+<p class="soft">Need more help? <a class="link" href="/contact">Contact us</a></p></div></div>
+{% endblock %}

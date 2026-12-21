@@ -1,0 +1,12 @@
+{% extends "site.html" %}
+{% block title %}Help · Doto{% endblock %}
+{% block main %}
+<div class="section"><div class="prose"><h1 class="h0">How can we help?</h1>
+<form action="/help" role="search" class="row"><input class="input grow" type="search" name="q" value="{{ q }}" placeholder="Search for an answer" aria-label="Search help"><button class="btn">Search</button></form></div>
+{% if articles %}
+<div class="cards">{% for slug, article in articles.items() %}<a class="card" href="/help/{{ slug }}"><span class="tile">{{ icon(article.icon, 28) }}</span><h2 class="h3">{{ article.topic }}</h2><p class="soft">{{ article.summary }}</p></a>{% endfor %}</div>
+{% else %}
+{% call ui.empty('search-x', 'No match for “' ~ q ~ '”', 'Try fewer words, or ask us directly.') %}<a class="btn plain" href="/help">See all help</a>{% endcall %}
+{% endif %}
+<p class="soft">Still stuck? <a class="link" href="/contact">Contact us</a></p></div>
+{% endblock %}

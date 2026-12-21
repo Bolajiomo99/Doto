@@ -1,0 +1,42 @@
+{% macro logo(white=false) %}<span class="logo"><img src="{{ static('logo-white.svg' if white else 'logo.svg') }}" alt="" width="60" height="48">Doto</span>{% endmacro %}
+
+{% macro csrf_field(csrf) %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+
+{% macro error(text, id) %}{% if text %}<p class="error" id="{{ id }}">{{ icon('circle-alert', 15) }}<span>{{ text }}</span></p>{% endif %}{% endmacro %}
+
+{% macro field(name, label, value='', error_text='', type='text', hint='', id=None) %}
+{% set id = id or name %}
+<div class="field">
+  <label for="{{ id }}">{{ label }}</label>
+  {% if type == 'password' %}<div class="with-button">{% endif %}
+  <input class="input" id="{{ id }}" name="{{ name }}" type="{{ type }}" value="{{ value }}"
+    {% if error_text %}aria-invalid="true"{% endif %}
+    {% if error_text or hint %}aria-describedby="{{ id }}-note"{% endif %}
+    {% for key, val in kwargs.items() %}{{ key }}="{{ val }}" {% endfor %}>
+  {% if type == 'password' %}<button class="icon-btn" type="button" data-show-password data-js hidden aria-pressed="false" aria-label="Show {{ label | lower }}">{{ icon('eye', 20) }}</button></div>{% endif %}
+  {% if error_text %}{{ error(error_text, id ~ '-note') }}
+  {% elif hint %}<p class="hint" id="{{ id }}-note">{{ hint }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro banner(kind, icon_name, strong, text) %}
+<div class="banner {{ kind }}" role="{{ 'alert' if kind == 'bad' else 'status' }}">{{ icon(icon_name, 20) }}<p>{% if strong %}<strong>{{ strong }}</strong> {% endif %}{{ text }}</p></div>
+{% endmacro %}
+
+{% macro art(icon_name) %}
+<div class="art" aria-hidden="true"><svg class="blob" viewBox="0 0 225 150"><ellipse cx="112" cy="76" rx="74" ry="66" fill="var(--soft)"/><path d="M14 112C52 92 82 126 118 116S186 96 214 110C200 140 160 148 112 148S26 140 14 112Z" fill="var(--wave2)" opacity=".6"/><circle cx="30" cy="42" r="7" fill="var(--pink)"/><circle cx="198" cy="56" r="5" fill="var(--bright)"/><path d="M186 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="var(--bright)"/></svg><span class="badge">{{ icon(icon_name, 38) }}</span></div>
+{% endmacro %}
+
+{% macro empty(icon_name, title, text, tag='h2') %}
+<div class="empty">{{ art(icon_name) }}<div class="stack tight"><{{ tag }} class="h2">{{ title }}</{{ tag }}><p class="soft">{{ text }}</p></div>{% if caller %}{{ caller() }}{% endif %}</div>
+{% endmacro %}
+
+{% macro icon_picker(chosen) %}
+<fieldset class="field"><legend>Icon</legend><div class="icons">
+  {% for name, label in LIST_ICONS.items() %}
+  <label><input type="radio" name="icon" value="{{ name }}" aria-label="{{ label }}" {{ 'checked' if name == chosen }}><span class="tile">{{ icon(name, 26) }}</span></label>
+  {% endfor %}
+</div></fieldset>
+{% endmacro %}
+
+{% macro feature(icon_name, title, text) %}<div class="card"><span class="tile">{{ icon(icon_name, 28) }}</span><h2 class="h3">{{ title }}</h2><p class="soft">{{ text }}</p></div>{% endmacro %}
