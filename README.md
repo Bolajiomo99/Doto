@@ -30,7 +30,8 @@
   <a href="#-tests"><b>Tests</b></a> ·
   <a href="#-putting-it-online"><b>Deploy</b></a> ·
   <a href="#-security"><b>Security</b></a> ·
-  <a href="#-if-something-goes-wrong"><b>Help</b></a>
+  <a href="#-if-something-goes-wrong"><b>Help</b></a> ·
+  <a href="#-the-team"><b>Team</b></a>
 </p>
 
 </div>
@@ -362,6 +363,16 @@ The details, and what to do if a key leaks, are in [SECURITY.md](SECURITY.md).
 | `supabase start` cannot connect to Docker | Open Docker Desktop and wait until it says it is running |
 | `No secrets` fails on a pull request | A key is in the history. Replace the key first, then follow [SECURITY.md](SECURITY.md) |
 
+## 👥 The team
+
+Doto is made by the **SabiPass Team**.
+
+| Name | Role |
+| --- | --- |
+| Koyinsola Samuel | Product Designer |
+| Mirian Ndubueze | Product Manager |
+| [@Bolajiomo99](https://github.com/Bolajiomo99) | AI Engineer |
+
 ## 📜 License
 
 [MIT](LICENSE). Use it, change it and share it, as long as the copyright notice stays with it.
@@ -370,5 +381,5 @@ Doto also includes [HTMX](https://htmx.org) (0BSD), icons from [Lucide](https://
 
 <div align="center">
 <br>
-<sub>Made by <a href="https://github.com/Bolajiomo99">@Bolajiomo99</a></sub>
+<sub>Made by the SabiPass Team</sub>
 </div>
