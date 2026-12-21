@@ -1,0 +1,28 @@
+{% extends "app.html" %}
+{% block title %}{{ title }} · Doto{% endblock %}
+{% block main %}
+<header><h1>{{ title }}</h1><p class="soft">{{ subtitle }}</p></header>
+{% if overdue %}{{ ui.banner('bad', 'circle-alert', plural(overdue, 'task') ~ (' is' if overdue == 1 else ' are') ~ ' overdue.', 'Do ' ~ ('it' if overdue == 1 else 'them') ~ ' now or give ' ~ ('it' if overdue == 1 else 'them') ~ ' a new date.') }}{% endif %}
+{% for heading, rows in groups.items() %}
+<section class="group" aria-labelledby="group-{{ loop.index }}">
+  <div class="row between"><h2 class="h3" id="group-{{ loop.index }}">{{ heading }}</h2>
+    {% if heading == 'Overdue' %}<form method="post" action="/today/catch-up">{{ ui.csrf_field(csrf) }}<button class="btn plain small">Move to today</button></form>
+    {% else %}<span class="pill" aria-label="{{ plural(rows | length, 'task') }}">{{ rows | length }}</span>{% endif %}</div>
+  <ul class="tasks">
+    {% for item in rows %}
+    <li class="task {{ 'done' if item.is_done }}">
+      {{ ui.tick(item, csrf, nav) }}
+      <div class="words">{{ item.text }}</div>
+      <div class="chips"><a class="chip" href="/lists/{{ item.list_id }}">{{ icon(item.lists.icon, 16) }}{{ item.lists.name }}</a>
+      {% if item.due_on and not item.is_done and heading != 'Due today' %}{{ ui.due(item, today) }}{% endif %}</div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% else %}
+<section class="group fill">
+  {% if nav == 'today' %}{% call ui.empty('sun', 'Nothing due today', 'Enjoy it, or get ahead on something in your lists.') %}<a class="btn plain" href="/lists">See my lists</a>{% endcall %}
+  {% else %}{% call ui.empty('circle-check', 'Nothing finished yet', 'Tick off a task and it will show up here.') %}<a class="btn plain" href="/lists">See my lists</a>{% endcall %}{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

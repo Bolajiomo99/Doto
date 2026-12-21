@@ -1,6 +1,7 @@
 """My Lists, one list, and everything that changes them."""
 
 import asyncio
+from datetime import date, timedelta
 from typing import Annotated
 from uuid import UUID
 
@@ -9,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from ..security import signer, unsign
 from ..session import User, require_user
 from ..supabase import SupabaseError
-from ..web import LIST_ICONS, flash, go, greeting, render
+from ..web import LIST_ICONS, flash, go, greeting, local_today, plural, render
 from .auth import text
 
 router = APIRouter()
@@ -39,8 +40,13 @@ async def my_lists(user: User) -> list[dict]:
 
 async def items_in(user: User, list_id: str) -> list[dict]:
     return await user.db.select(
-        "items", select="*", list_id=f"eq.{list_id}", order="is_done,created_at,id"
+        "items", select="*", list_id=f"eq.{list_id}", order="is_done,position,id"
     )
+
+
+async def count_due(user: User, today: date) -> int:
+    rows = await user.db.select("items", select="id", is_done="is.false", due_on=f"eq.{today}")
+    return len(rows)
 
 
 def totals(lists: list[dict]) -> dict:
@@ -59,8 +65,11 @@ async def dashboard(
     context.setdefault("picked", request.query_params.get("item", ""))
 
     # A signed-in person usually opens the list itself, so ask for it at the same time.
+    today = local_today(request)
     items_job = items_in(user, str(list_id)) if list_id else asyncio.sleep(0, None)
-    lists, name, items = await asyncio.gather(my_lists(user), my_name(user), items_job)
+    lists, name, due_today, items = await asyncio.gather(
+        my_lists(user), my_name(user), count_due(user, today), items_job
+    )
 
     current = None
     if list_id:
@@ -72,6 +81,8 @@ async def dashboard(
         items = await items_in(user, current["id"])
 
     items = items or []
+    show = show if show in FILTERS else "all"
+    shown = [each for each in items if show == "all" or each["is_done"] == (show == "done")]
     return render(
         request,
         "lists.html",
@@ -84,7 +95,10 @@ async def dashboard(
         current=current,
         chosen=list_id is not None,
         items=items,
-        show=show if show in FILTERS else "all",
+        shown_items=shown,
+        today=today,
+        due_today=due_today,
+        show=show,
         nav="lists",
         **context,
     )
@@ -193,7 +207,9 @@ async def delete_list(user: SignedIn, list_id: UUID):
 
 
 def back_to(list_id: UUID | str, form) -> str:
-    """The list the person was looking at, with the same filter still on."""
+    """The page the person was looking at, with the same filter still on."""
+    if (page := text(form, "from")) in ("today", "completed"):
+        return f"/{page}"
     show = text(form, "show")
     return f"/lists/{list_id}" + (f"?show={show}" if show in ("open", "done") else "")
 
@@ -247,14 +263,80 @@ async def edit_item(request: Request, user: SignedIn, list_id: UUID, item_id: UU
     return go(back_to(list_id, form))
 
 
+def chosen_date(form, today: date) -> tuple[date | None, str]:
+    """The date a form asks for, or what is wrong with it."""
+    quick = {"today": 0, "tomorrow": 1, "next-week": 7}
+    pick = text(form, "pick")
+    if pick == "none":
+        return None, ""
+    if pick in quick:
+        return today + timedelta(days=quick[pick]), ""
+    try:
+        day = date.fromisoformat(text(form, "due_on"))
+    except ValueError:
+        return None, "Choose a date."
+    if not 2000 <= day.year <= 2100:
+        return None, "Choose a year between 2000 and 2100."
+    return day, ""
+
+
+@router.post("/lists/{list_id}/items/{item_id}/due")
+async def set_due_date(request: Request, user: SignedIn, list_id: UUID, item_id: UUID):
+    form = await request.form()
+    day, problem = chosen_date(form, local_today(request))
+    if problem:
+        return await dashboard(
+            request, user, list_id, 422, dialog="due", picked=str(item_id), error=problem
+        )
+    await change_item(user, list_id, item_id, {"due_on": day.isoformat() if day else None})
+    return flash(
+        go(back_to(list_id, form)),
+        f"Due {day:%A}, {day:%b} {day.day}" if day else "Due date removed",
+        "calendar",
+    )
+
+
+@router.post("/lists/{list_id}/items/{item_id}/move")
+async def move_item(request: Request, user: SignedIn, list_id: UUID, item_id: UUID):
+    """One step up or down, for anyone who does not drag."""
+    form = await request.form()
+    ids = [each["id"] for each in await items_in(user, str(list_id)) if not each["is_done"]]
+    if str(item_id) not in ids:
+        raise HTTPException(404)
+    here = ids.index(str(item_id))
+    there = here + (-1 if text(form, "way") == "up" else 1)
+    if 0 <= there < len(ids):
+        pair = [ids[there], ids[here]] if there > here else [ids[here], ids[there]]
+        await user.db.rpc("reorder_items", in_list=str(list_id), ids=pair)
+    return go(back_to(list_id, form))
+
+
+@router.post("/lists/{list_id}/order")
+async def reorder(request: Request, user: SignedIn, list_id: UUID):
+    form = await request.form()
+    try:
+        ids = [str(UUID(each)) for each in text(form, "ids").split(",")][:1000]
+    except ValueError as error:
+        raise HTTPException(404) from error
+    await user.db.rpc("reorder_items", in_list=str(list_id), ids=ids)
+    return go(back_to(list_id, form))
+
+
+@router.post("/lists/{list_id}/clear")
+async def clear_completed(user: SignedIn, list_id: UUID):
+    gone = await user.db.delete("items", list_id=f"eq.{list_id}", is_done="is.true")
+    return flash(go(f"/lists/{list_id}"), f"{plural(len(gone), 'task')} cleared", "check-check")
+
+
 @router.post("/lists/{list_id}/items/{item_id}/delete")
 async def delete_item(request: Request, user: SignedIn, list_id: UUID, item_id: UUID):
     form = await request.form()
     gone = await user.db.delete("items", id=f"eq.{item_id}", list_id=f"eq.{list_id}")
     if not gone:
         raise HTTPException(404)
+    kept = {key: gone[0][key] for key in ("text", "due_on", "position")}
     undo = signer("undo").dumps(
-        {"by": user.id, "list": str(list_id), "text": gone[0]["text"], "done": gone[0]["is_done"]}
+        {"by": user.id, "list": str(list_id), "item": kept, "done": gone[0]["is_done"]}
     )
     return flash(go(back_to(list_id, form)), "Task deleted", "trash-2", undo)
 
@@ -265,7 +347,7 @@ async def undo_delete(request: Request, user: SignedIn):
     if not kept or kept["by"] != user.id:
         return go("/lists")
     try:
-        made = await user.db.insert("items", {"list_id": kept["list"], "text": kept["text"]})
+        made = await user.db.insert("items", {"list_id": kept["list"], **kept["item"]})
     except SupabaseError as error:
         if error.code in ("23503", "42501"):
             raise HTTPException(404, "list") from error

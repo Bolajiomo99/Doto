@@ -45,7 +45,8 @@
 - [x] Core app: accounts, lists and items
 - [x] Automated tests, including one account trying to get at another's data
 - [x] Live on Railway over HTTPS
-- [ ] Stretch goals
+- [x] Extras: due dates, reordering, filters, light and dark mode
+- [ ] Extras: sharing a list, password reset, Google or GitHub sign-in
 
 ## ✨ What Doto does
 
@@ -66,6 +67,9 @@
 - Add, edit and delete, with an undo after deleting
 - Tick off, and untick if you were too quick
 - Done tasks are struck through, so what is left stands out
+- Give a task a due date. Overdue ones are marked, and **Today** gathers what is due from every list
+- Drag tasks into your own order, or move them with the keyboard
+- Filter by All, Open and Completed, and clear the completed ones
 
 </td>
 </tr>
@@ -84,18 +88,21 @@
 ### 📱 Everywhere
 - Saved on the server, so every device shows the same lists
 - Made for a phone screen and for a desktop browser
+- Light mode, dark mode, or whichever your device uses
 - Help, contact, privacy and terms pages, written for this app
 
 </td>
 </tr>
 </table>
 
-<img alt="Doto on a desktop: totals across the top, two lists, and the Study list open with one task ticked off" src="docs/readme/app-desktop.jpg" width="100%">
+<img alt="Doto on a desktop: totals across the top, two lists, and the Study list open with due dates, one overdue task and one ticked off" src="docs/readme/app-desktop.jpg" width="100%">
+
+<img alt="The same list in dark mode" src="docs/readme/app-desktop-dark.jpg" width="100%">
 
 <p align="center">
   <img alt="My Lists on a phone" src="docs/readme/app-phone-lists.jpg" width="31%">
   <img alt="One list on a phone, with a finished task struck through" src="docs/readme/app-phone-list.jpg" width="31%">
-  <img alt="Making a new list on a phone" src="docs/readme/app-phone-new.jpg" width="31%">
+  <img alt="The Today page on a phone: one overdue task, one due today and one coming up" src="docs/readme/app-phone-today.jpg" width="31%">
 </p>
 
 <sub>Screenshots of the running app, with example names and tasks.</sub>
@@ -104,12 +111,8 @@
 <summary><b>Coming next: the extras</b></summary>
 <br>
 
-- Due dates, with overdue items highlighted
-- Drag and drop to reorder
-- Filter by All, Open and Done, and clear completed
 - Password reset by email, or sign in with Google or GitHub
 - Share a list with someone
-- Light and dark mode
 
 </details>
 

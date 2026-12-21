@@ -26,6 +26,20 @@
     ],
     "tip": "Deleting a list also deletes its tasks and cannot be undone. A deleted task can be brought back with Undo for a minute."
   },
+  "plan-your-tasks": {
+    "icon": "calendar",
+    "topic": "Due dates and order",
+    "summary": "Dates, overdue tasks, sorting and filters",
+    "title": "Plan what to do next",
+    "intro": "Give tasks a date and put them in the order you want.",
+    "steps": [
+      "Choose the menu button beside a task, then Set due date. Overdue tasks are marked in red.",
+      "Open Today to see everything overdue or due today, from all your lists.",
+      "Drag the handle beside a task to move it. With a keyboard, press Enter on the handle, use the arrow keys, then press Enter again.",
+      "Use All, Open and Completed above a list to filter it. Clear completed removes the finished tasks."
+    ],
+    "tip": "Prefer dark mode? Open Settings, then Appearance."
+  },
   "account-security": {
     "icon": "lock-keyhole",
     "topic": "Account and security",

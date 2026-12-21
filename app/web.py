@@ -1,7 +1,7 @@
 """Helpers shared by every page: rendering, redirects and short messages."""
 
 import hashlib
-from datetime import datetime
+from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -17,6 +17,8 @@ from .session import cookie_name, set_cookie
 
 HERE = Path(__file__).parent
 templates = Jinja2Templates(HERE / "templates")
+
+THEMES = {"light": "Light", "dark": "Dark", "auto": "Match my device"}
 
 # Icons a person can pick for a list, with the name a screen reader says.
 LIST_ICONS = {
@@ -65,8 +67,26 @@ def plural(count: int, word: str) -> str:
     return f"{count} {word}{'' if count == 1 else 's'}"
 
 
+def due_label(due: str, today: date) -> str:
+    """A due date the way a person would say it."""
+    day = date.fromisoformat(due)
+    short = f"{day:%b} {day.day}" + (f", {day.year}" if day.year != today.year else "")
+    if day < today:
+        return f"Overdue, {short}"
+    if day == today:
+        return "Today"
+    if day == today + timedelta(days=1):
+        return "Tomorrow"
+    return f"{day:%A}" if day < today + timedelta(days=7) else short
+
+
 templates.env.globals.update(
-    static=static, icon=icon, plural=plural, LIST_ICONS=LIST_ICONS, base_url=get_settings
+    static=static,
+    icon=icon,
+    plural=plural,
+    due_label=due_label,
+    LIST_ICONS=LIST_ICONS,
+    base_url=get_settings,
 )
 templates.env.trim_blocks = True
 templates.env.lstrip_blocks = True
@@ -79,6 +99,11 @@ def time_zone(request: Request) -> ZoneInfo | None:
         return ZoneInfo(name) if name else None
     except (ZoneInfoNotFoundError, ValueError, OSError):
         return None
+
+
+def local_today(request: Request) -> date:
+    """Today where the visitor is, so nothing turns overdue at the wrong midnight."""
+    return datetime.now(time_zone(request) or UTC).date()
 
 
 def greeting(request: Request) -> str:
@@ -94,6 +119,8 @@ def greeting(request: Request) -> str:
 def render(request: Request, template: str, status_code: int = 200, /, **context) -> Response:
     context.setdefault("user", getattr(request.state, "user", None))
     context["csrf"] = csrf_token(request)
+    theme = request.cookies.get(cookie_name("theme"))
+    context["theme"] = theme if theme in THEMES else "auto"
     context["toast"] = unsign("flash", request.cookies.get(cookie_name("flash")), 60)
     response = templates.TemplateResponse(request, template, context, status_code=status_code)
     if request.cookies.get(cookie_name("flash")):

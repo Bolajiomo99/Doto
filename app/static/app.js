@@ -10,6 +10,8 @@
       `doto_tz=${encodeURIComponent(zone)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
   }
 
+  let refocus = ""; // the handle to return to once a new order is saved
+
   // The server sends a dialog already open. Upgrade it so focus stays inside.
   function openDialog() {
     const dialog = document.querySelector("dialog[open]");
@@ -32,12 +34,114 @@
 
   function start() {
     openDialog();
-    const toast = document.querySelector(".toast");
+    const toast = document.querySelector(".toast[role=status]");
     if (toast) setTimeout(() => toast.classList.add("gone"), 10000);
     document.querySelectorAll("[data-js]").forEach((el) => (el.hidden = false));
+    if (refocus) document.getElementById(refocus)?.focus({ preventScroll: true });
+    refocus = "";
     const wrong = document.querySelector("main [aria-invalid=true]");
     if (wrong && !document.querySelector("dialog[open]")) wrong.focus();
   }
+
+  // Putting tasks in order: drag the handle, or lift, move and drop with keys.
+  const openRows = (list) => [...list.querySelectorAll(":scope > .task:not(.done)")];
+  const say = (words) => {
+    const said = document.getElementById("order-said");
+    if (said) said.textContent = words;
+  };
+  let lifted = null; // { row, before }: `before` is the order to go back to
+
+  function lift(row) {
+    lifted = { row, before: openRows(row.parentElement) };
+    row.classList.add("moving");
+  }
+  function drop(keep) {
+    if (!lifted) return;
+    const { row, before } = lifted;
+    const list = row.parentElement;
+    lifted = null;
+    row.classList.remove("moving");
+    if (!keep) {
+      const anchor = list.querySelector(":scope > .task.done");
+      before.forEach((each) => list.insertBefore(each, anchor));
+      return;
+    }
+    const after = openRows(list);
+    if (after.every((each, place) => each === before[place])) return;
+    const form = document.getElementById("order");
+    form.elements.ids.value = after.map((each) => each.id.replace("task-", "")).join(",");
+    refocus = row.querySelector(".grip").id;
+    form.requestSubmit();
+  }
+
+  document.addEventListener("pointerdown", (event) => {
+    const grip = event.target.closest(".grip");
+    if (!grip || event.button !== 0 || lifted) return;
+    event.preventDefault();
+    grip.focus({ preventScroll: true });
+    lift(grip.closest(".task"));
+    lifted.pointer = event.pointerId;
+  });
+  document.addEventListener("pointermove", (event) => {
+    if (!lifted || lifted.pointer !== event.pointerId) return;
+    lifted.moved = true;
+    const { row } = lifted;
+    const list = row.parentElement;
+    const next = openRows(list).find((each) => {
+      const box = each.getBoundingClientRect();
+      return each !== row && event.clientY < box.top + box.height / 2;
+    });
+    const anchor = next || list.querySelector(":scope > .task.done");
+    if (row.nextElementSibling !== anchor) list.insertBefore(row, anchor);
+    const edge = 70;
+    if (event.clientY < edge) scrollBy(0, -12);
+    else if (event.clientY > innerHeight - edge) scrollBy(0, 12);
+  });
+  document.addEventListener("pointerup", (event) => {
+    if (lifted?.pointer === event.pointerId) drop(true);
+  });
+  document.addEventListener("pointercancel", (event) => {
+    if (lifted?.pointer === event.pointerId) drop(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    const grip = event.target.closest?.(".grip");
+    if (!grip || lifted?.pointer !== undefined) return;
+    const row = grip.closest(".task");
+    const place = () => {
+      const rows = openRows(row.parentElement);
+      return `${rows.indexOf(row) + 1} of ${rows.length}`;
+    };
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (lifted) {
+        say(`Dropped at ${place()}.`);
+        drop(true);
+      } else {
+        lift(row);
+        say(`Moving task ${place()}. Use the up and down arrows, then press Enter.`);
+      }
+    } else if (lifted && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      event.preventDefault();
+      const rows = openRows(row.parentElement);
+      const here = rows.indexOf(row);
+      if (event.key === "ArrowUp" && here > 0) rows[here - 1].before(row);
+      if (event.key === "ArrowDown" && here < rows.length - 1) rows[here + 1].after(row);
+      grip.focus();
+      say(`Now ${place()}.`);
+    } else if (lifted && event.key === "Escape") {
+      drop(false);
+      grip.focus();
+      say("Back where it was.");
+    }
+  });
+  document.addEventListener("focusout", (event) => {
+    // Tabbing away keeps the new place, the same as pressing Enter.
+    if (lifted && lifted.pointer === undefined && event.target.matches?.(".grip")) {
+      setTimeout(() => {
+        if (lifted && !lifted.row.contains(document.activeElement)) drop(true);
+      }, 0);
+    }
+  });
 
   document.addEventListener("click", (event) => {
     document.querySelectorAll("details.menu[open]").forEach((menu) => {

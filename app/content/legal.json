@@ -13,8 +13,8 @@
         "What we collect",
         [
           "Account details: your name, your email address and your password. Our sign-in provider stores the password only in hashed form, so nobody can read it, including us.",
-          "Your content: the lists and tasks you create.",
-          "Your settings.",
+          "Your content: the lists and tasks you create, with any due dates you add.",
+          "Your settings, such as light or dark mode.",
           "Technical records: the time of each login, your IP address and the type of browser you use. These come from your device when you connect.",
           "Support messages: what you write to us, and the email address you want the reply sent to."
         ]
