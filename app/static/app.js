@@ -10,6 +10,8 @@
       `doto_tz=${encodeURIComponent(zone)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
   }
 
+  let refocus = ""; // the handle to return to once a new order is saved
+
   // The server sends a dialog already open. Upgrade it so focus stays inside.
   function openDialog() {
     const dialog = document.querySelector("dialog[open]");
@@ -35,6 +37,8 @@
     const toast = document.querySelector(".toast[role=status]");
     if (toast) setTimeout(() => toast.classList.add("gone"), 10000);
     document.querySelectorAll("[data-js]").forEach((el) => (el.hidden = false));
+    if (refocus) document.getElementById(refocus)?.focus({ preventScroll: true });
+    refocus = "";
     const wrong = document.querySelector("main [aria-invalid=true]");
     if (wrong && !document.querySelector("dialog[open]")) wrong.focus();
   }
@@ -66,6 +70,7 @@
     if (after.every((each, place) => each === before[place])) return;
     const form = document.getElementById("order");
     form.elements.ids.value = after.map((each) => each.id.replace("task-", "")).join(",");
+    refocus = row.querySelector(".grip").id;
     form.requestSubmit();
   }
 
