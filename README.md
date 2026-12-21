@@ -10,10 +10,12 @@
 
 <p>Make a list, add what needs doing, tick it off. Sign in on your phone or your laptop and it is all there.<br>Your lists are yours: nobody else can read or change them.</p>
 
+<p><a href="https://doto.up.railway.app"><b>Open Doto → doto.up.railway.app</b></a></p>
+
 <p>
   <a href="https://github.com/Bolajiomo99/Doto/actions/workflows/checks.yml"><img alt="Checks" src="https://github.com/Bolajiomo99/Doto/actions/workflows/checks.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-7C3AED"></a>
-  <img alt="Status: core app built" src="https://img.shields.io/badge/status-core%20app%20built-B14CF5">
+  <img alt="Status: live" src="https://img.shields.io/badge/status-live-3FCF8E">
   <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white">
   <img alt="Supabase" src="https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white">
   <img alt="Railway" src="https://img.shields.io/badge/Railway-0B0D0E?logo=railway&logoColor=white">
@@ -41,7 +43,7 @@
 - [x] Every screen designed in Figma
 - [x] Core app: accounts, lists and items
 - [x] Automated tests, including one account trying to get at another's data
-- [ ] Live on Railway over HTTPS
+- [x] Live on Railway over HTTPS
 - [ ] Stretch goals
 
 ## ✨ What Doto does
