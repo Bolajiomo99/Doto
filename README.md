@@ -371,7 +371,7 @@ Doto is made by the **SabiPass Team**.
 | --- | --- |
 | Koyinsola Samuel | Product Designer |
 | Mirian Ndubueze | Product Manager |
-| [@Bolajiomo99](https://github.com/Bolajiomo99) | AI Engineer |
+| Bolaji Jimoh Adigun ([@Bolajiomo99](https://github.com/Bolajiomo99)) | AI Engineer |
 
 ## 📜 License
 
