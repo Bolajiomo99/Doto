@@ -1,6 +1,6 @@
 # Working on Doto
 
-Only [@Bolajiomo99](https://github.com/Bolajiomo99) can write to this repository. GitHub enforces it with two rulesets:
+Only [@Bolajiomo99](https://github.com/Bolajiomo99) can write to this repository. Anyone can read it, fork it or suggest a change with a pull request, and the owner decides what goes in. GitHub enforces this with two rulesets:
 
 | Ruleset | Applies to | What it does | Who can skip it |
 | --- | --- | --- | --- |

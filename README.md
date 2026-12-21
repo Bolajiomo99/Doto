@@ -163,8 +163,6 @@ git clone https://github.com/Bolajiomo99/Doto.git
 cd Doto
 ```
 
-While the repository is private, this works only for people the owner has given access.
-
 ### 2. Make a virtual environment
 
 **macOS and Linux**
@@ -247,7 +245,7 @@ The details, and what to do if a key leaks, are in [SECURITY.md](SECURITY.md).
 
 | You see | Try this |
 | --- | --- |
-| `Repository not found` when cloning | The repository is private. Sign in to Git with an account that has access |
+| `Repository not found` when cloning | Check the address for typos: `https://github.com/Bolajiomo99/Doto.git` |
 | `python3: command not found` | On Windows use `py`. Otherwise install Python from the link above |
 | PowerShell says running scripts is disabled | Run `Set-ExecutionPolicy -Scope Process RemoteSigned`, then activate again |
 | `No secrets` fails on a pull request | A key is in the history. Replace the key first, then follow [SECURITY.md](SECURITY.md) |
