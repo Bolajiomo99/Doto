@@ -241,7 +241,7 @@
   <div class="stack tight"><h2 id="dialog-title">{{ person.name }}’s access</h2><p class="soft" id="dialog-text">Choose what {{ person.name }} can do in {{ current.name }}.</p></div>
   <fieldset><legend class="hide">Access</legend>
     {% for key, label, about in [('edit', 'Can edit', 'Add, change, tick off and delete tasks'), ('view', 'Can view', 'See tasks but not change them')] %}
-    <label class="setting"><input class="radio" type="radio" name="role" value="{{ key }}" {{ 'checked' if person.can_edit == (key == 'edit') }}><span class="grow"><span class="bold">{{ label }}</span><br><span class="small soft">{{ about }}</span></span></label>
+    <label class="setting"><input class="radio" type="radio" name="role" value="{{ key }}" {{ 'checked autofocus' if person.can_edit == (key == 'edit') }}><span class="grow"><span class="bold">{{ label }}</span><br><span class="small soft">{{ about }}</span></span></label>
     {% endfor %}
   </fieldset>
   <a class="btn plain danger-text" href="{{ here }}?dialog=remove-person&item={{ person.user_id }}">{{ icon('user-round-x', 18) }}Remove from list</a>
