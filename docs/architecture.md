@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the core app as built. Stretch goals are added here as they ship.
+This describes the app as built. Stretch goals are added here as they ship.
 
 ## The pieces
 
@@ -51,6 +51,8 @@ erDiagram
     text text
     boolean is_done
     timestamptz done_at
+    date due_on
+    bigint position
     timestamptz created_at
   }
 ```
@@ -60,6 +62,8 @@ erDiagram
 - `support_messages` holds what people send from the contact page. The app can add to it but never read it, and a daily job deletes messages older than 12 months.
 - `items (list_id, user_id)` references `lists (id, user_id)`, so an item can never sit in someone else's list.
 - Names and item text cannot be blank.
+- `due_on` is a plain date with no time. "Today" follows the time zone of the browser.
+- `position` sets the order inside a list. `reorder_items` swaps the positions of the tasks it is given, and runs as the signed-in user, so it cannot touch anyone else's.
 - Open counts are calculated from the items, not stored, so they cannot drift.
 
 ## Keeping users apart
@@ -70,7 +74,7 @@ The Supabase secret key skips row level security, so the core app does not use i
 
 Someone else's list and a list that does not exist give the same "not found" page.
 
-## Pages the core app needs
+## Pages
 
 | Page | Address | Signed out |
 | --- | --- | --- |
@@ -79,6 +83,7 @@ Someone else's list and a list that does not exist give the same "not found" pag
 | Starter lists | `/welcome` | Goes to `/login` |
 | My Lists | `/lists` | Goes to `/login` |
 | One list | `/lists/{id}` | Goes to `/login` |
+| Today and Completed | `/today`, `/completed` | Goes to `/login` |
 | Settings | `/settings` | Goes to `/login` |
 | Features, about, help, contact, privacy, terms | `/features`, `/about`, `/help`, `/contact`, `/privacy`, `/terms` | Open |
 | Not found and error | any | Open, shows no data |

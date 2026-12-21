@@ -45,14 +45,14 @@ Checked on <https://doto.up.railway.app> on 22 December 2026. D6 and D7 wait for
 
 Only after everything above works.
 
-- [ ] S1. Due dates, with overdue items highlighted
-- [ ] S2. Reorder items by drag and drop
-- [ ] S3. Filter by All, Open and Done, with "clear completed"
+- [x] S1. Due dates, with overdue items highlighted
+- [x] S2. Reorder items by drag and drop
+- [x] S3. Filter by All, Open and Done, with "clear completed"
 - [ ] S4. Password reset by email, or sign-in with Google or GitHub
 - [ ] S5. Share a list with another user
 - [x] S6. Automated tests on every push
-- [ ] S7. Full keyboard use and screen-reader labels
-- [ ] S8. Dark and light mode
+- [x] S7. Full keyboard use and screen-reader labels
+- [x] S8. Dark and light mode
 
 ## How to check the ones that are easy to get wrong
 

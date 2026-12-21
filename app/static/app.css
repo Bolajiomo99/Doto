@@ -196,7 +196,7 @@ legend { margin-bottom: 9px; }
 .tick.busy .box { background: var(--soft); }
 .task form.edit { display: flex; flex: 1 1 0; gap: 8px; align-items: center; flex-wrap: wrap; }
 .task form.edit .input { flex: 1 1 160px; min-height: 44px; }
-.grip { display: flex; align-items: center; justify-content: center; width: 24px; height: 44px; margin-right: -8px; border-radius: 8px; color: var(--muted); cursor: grab; touch-action: none; flex-shrink: 0; }
+.grip { display: flex; align-items: center; justify-content: center; width: 24px; height: 44px; margin-right: -4px; border-radius: 8px; color: var(--muted); cursor: grab; touch-action: none; flex-shrink: 0; }
 .grip:hover { background: var(--tint); }
 .task.moving { background: var(--tint); border-radius: 12px; outline: 2px solid var(--accent); cursor: grabbing; user-select: none; }
 .chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -384,7 +384,7 @@ a.card:hover { background: var(--tint); }
   .chosen .top { display: none; }
   .task { flex-wrap: wrap; }
   .task .chips { order: 5; width: 100%; padding: 0 0 6px 40px; }
-  .task:has(.grip) .chips { padding-left: 68px; }
+  .task:has(.grip) .chips { padding-left: 72px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .btn, .icon-btn, .list-card, .nav, .task { transition: background-color .15s, filter .15s; }
