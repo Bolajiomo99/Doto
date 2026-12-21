@@ -147,6 +147,13 @@
     document.querySelectorAll("details.menu[open]").forEach((menu) => {
       if (!menu.contains(event.target)) menu.open = false;
     });
+    const copy = event.target.closest("[data-copy]");
+    if (copy) {
+      const link = document.getElementById(copy.dataset.copy);
+      link.select();
+      const done = () => (copy.querySelector("span").textContent = "Copied");
+      navigator.clipboard?.writeText(link.value).then(done, () => {});
+    }
     const eye = event.target.closest("[data-show-password]");
     if (eye) {
       const input = eye.parentElement.querySelector("input");

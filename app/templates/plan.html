@@ -11,7 +11,7 @@
   <ul class="tasks">
     {% for item in rows %}
     <li class="task {{ 'done' if item.is_done }}">
-      {{ ui.tick(item, csrf, nav) }}
+      {% if item.list_id in locked %}{{ ui.ticked(item) }}{% else %}{{ ui.tick(item, csrf, nav) }}{% endif %}
       <div class="words">{{ item.text }}</div>
       <div class="chips"><a class="chip" href="/lists/{{ item.list_id }}">{{ icon(item.lists.icon, 16) }}{{ item.lists.name }}</a>
       {% if item.due_on and not item.is_done and heading != 'Due today' %}{{ ui.due(item, today) }}{% endif %}</div>

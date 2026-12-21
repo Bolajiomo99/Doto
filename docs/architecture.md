@@ -29,6 +29,9 @@ erDiagram
   USERS ||--|| PROFILES : has
   USERS ||--o{ LISTS : owns
   LISTS ||--o{ ITEMS : contains
+  LISTS ||--o{ LIST_MEMBERS : "is shared with"
+  USERS ||--o{ LIST_MEMBERS : joins
+  LISTS ||--o{ LIST_INVITES : has
   USERS {
     uuid id PK "managed by Supabase Auth"
   }
@@ -55,6 +58,19 @@ erDiagram
     bigint position
     timestamptz created_at
   }
+  LIST_MEMBERS {
+    uuid list_id PK, FK
+    uuid user_id PK, FK
+    boolean can_edit
+  }
+  LIST_INVITES {
+    uuid id PK
+    uuid list_id FK
+    text email
+    boolean can_edit
+    text token_hash
+    timestamptz expires_at
+  }
 ```
 
 - Deleting a list deletes its items. Deleting an account deletes its profile, lists and items.
@@ -68,9 +84,27 @@ erDiagram
 
 ## Keeping users apart
 
-Row level security is on for every table. Lists and items have policies for select, insert, update and delete that require `user_id = auth.uid()`. Doto queries the database **with the signed-in user's own token**, so those policies apply to every request.
+Row level security is on for every table. Lists and items have policies for select, insert, update and delete. Each asks the same question: does this belong to the caller, or has its owner shared it with them? Doto queries the database **with the signed-in user's own token**, so those policies apply to every request.
 
 The Supabase secret key skips row level security, so the core app does not use it. If a later feature needs it, that use gets its own review.
+
+## Sharing
+
+| | Owner | Can edit | Can view |
+| --- | --- | --- | --- |
+| See the list and its tasks | Yes | Yes | Yes |
+| Add, change, tick, reorder and delete tasks | Yes | Yes | No |
+| Rename or delete the list, change its icon | Yes | No | No |
+| Invite, change or remove people | Yes | No | No |
+| Leave the list | No | Yes | Yes |
+
+1. The owner types an email address. Doto makes a random link and stores its SHA-256 fingerprint, never the link.
+2. The owner sends the link. Doto does not send emails.
+3. The person logs in or signs up, then joins. The link works only for an account with that email address, once, for 7 days.
+
+Addresses are not confirmed at sign-up yet, so the address alone would prove little. That is why joining also needs the secret link.
+
+Nobody can write to `list_members` to add themselves. The only way in is the `answer_invite` function, which checks the link and the address and uses up the invitation. A task always belongs to the owner of its list, whoever typed it, so it stays when a person leaves.
 
 Someone else's list and a list that does not exist give the same "not found" page.
 
@@ -84,6 +118,7 @@ Someone else's list and a list that does not exist give the same "not found" pag
 | My Lists | `/lists` | Goes to `/login` |
 | One list | `/lists/{id}` | Goes to `/login` |
 | Today and Completed | `/today`, `/completed` | Goes to `/login` |
+| Invitation | `/join/{link}` | Goes to `/login`, then back |
 | Settings | `/settings` | Goes to `/login` |
 | Features, about, help, contact, privacy, terms | `/features`, `/about`, `/help`, `/contact`, `/privacy`, `/terms` | Open |
 | Not found and error | any | Open, shows no data |

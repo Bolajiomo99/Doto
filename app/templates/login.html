@@ -10,5 +10,5 @@
   <label class="check"><input type="checkbox" name="remember" checked><span class="box">{{ icon('check', 17) }}</span>Keep me logged in</label>
   <button class="btn wide" data-busy="Logging in...">Log in</button>
 </form>
-<p class="center soft">New to Doto? <a class="link" href="/signup">Create an account</a></p>
+<p class="center soft">New to Doto? <a class="link" href="/signup{{ '?next=' ~ (next | urlencode) if next and next != '/lists' }}">Create an account</a></p>
 {% endblock %}

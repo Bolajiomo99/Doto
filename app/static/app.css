@@ -192,7 +192,7 @@ legend { margin-bottom: 9px; }
 .task .words { flex: 1 1 0; min-width: 0; font-size: 16px; line-height: 23px; overflow-wrap: anywhere; }
 .task.done .words { text-decoration: line-through; color: var(--ink2); }
 .tick { display: flex; padding: 9px; margin: -9px; border-radius: 12px; }
-.tick:hover .box { border-color: var(--accent); }
+.tick:not(.still):hover .box { border-color: var(--accent); }
 .tick.busy .box { background: var(--soft); }
 .task form.edit { display: flex; flex: 1 1 0; gap: 8px; align-items: center; flex-wrap: wrap; }
 .task form.edit .input { flex: 1 1 160px; min-height: 44px; }
@@ -254,7 +254,9 @@ dialog::backdrop { background: var(--scrim); }
 .themes { display: grid; gap: 16px; }
 .themes label { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; cursor: pointer; }
 .themes label:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.themes input { width: 22px; height: 22px; accent-color: var(--accent); }
+.themes input, .radio { width: 22px; height: 22px; accent-color: var(--accent); flex-shrink: 0; }
+.people .setting { padding: 12px 0; }
+.people .bold, .people .small { overflow-wrap: anywhere; }
 .sample { display: flex; flex-direction: column; gap: 9px; height: 110px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
 .sample i { height: 16px; border-radius: 6px; background: #e3d9f5; }
 .sample i:first-child { width: 60%; height: 12px; background: #9645f0; }
@@ -317,6 +319,7 @@ a.card:hover { background: var(--tint); }
   .starters { grid-template-columns: 1fr 1fr; }
   .themes { grid-template-columns: repeat(3, 1fr); }
   dialog { inset: 0; width: 480px; height: fit-content; margin: auto; padding: 28px; border-radius: 24px; }
+  dialog.wide { width: 560px; }
   .dialog-buttons { flex-direction: row; justify-content: flex-end; }
   .toast { left: 50%; right: auto; transform: translateX(-50%); max-width: 520px; }
   .site-foot { flex-direction: row; justify-content: space-between; padding: 28px 40px; }

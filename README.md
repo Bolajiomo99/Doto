@@ -45,8 +45,8 @@
 - [x] Core app: accounts, lists and items
 - [x] Automated tests, including one account trying to get at another's data
 - [x] Live on Railway over HTTPS
-- [x] Extras: due dates, reordering, filters, light and dark mode
-- [ ] Extras: sharing a list, password reset, Google or GitHub sign-in
+- [x] Extras: due dates, reordering, filters, light and dark mode, sharing a list
+- [ ] Extras: password reset, Google or GitHub sign-in
 
 ## ✨ What Doto does
 
@@ -59,6 +59,7 @@
 - Give each one a name and an icon, and change them whenever you like
 - Delete one, after an "are you sure?"
 - See how many tasks are still open in each
+- Share one with other people, who can edit it or only look. Each invitation is a link that works once, for one email address
 
 </td>
 <td width="50%" valign="top">
@@ -99,6 +100,8 @@
 
 <img alt="The same list in dark mode" src="docs/readme/app-desktop-dark.jpg" width="100%">
 
+<img alt="Sharing a list: an email field, a choice between can edit and can view, and the people on the list" src="docs/readme/app-share.jpg" width="100%">
+
 <p align="center">
   <img alt="My Lists on a phone" src="docs/readme/app-phone-lists.jpg" width="31%">
   <img alt="One list on a phone, with a finished task struck through" src="docs/readme/app-phone-list.jpg" width="31%">
@@ -112,7 +115,6 @@
 <br>
 
 - Password reset by email, or sign in with Google or GitHub
-- Share a list with someone
 
 </details>
 
@@ -348,6 +350,7 @@ After that, every push to `main` goes live by itself.
 - **Sessions** are kept in cookies that page scripts cannot read, and only travel over HTTPS on the live site.
 - **Forms** carry a token that other websites cannot guess, and repeated wrong passwords are slowed down.
 - **Your data is yours.** The database checks who is asking on every query. Changing an id in the address bar finds nothing.
+- **Shared lists open one list only.** An invitation works once, for 7 days, for the address it was made for, and the database keeps only a fingerprint of the link.
 - **Keys stay out of git.** Every push to `main` and every pull request is scanned, history included.
 
 The details, and what to do if a key leaks, are in [SECURITY.md](SECURITY.md).

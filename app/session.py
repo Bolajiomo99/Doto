@@ -180,6 +180,8 @@ def login_url(request: Request, reason: str) -> str:
     target = request.url.path
     if request.method == "GET" and request.url.query:
         target += f"?{request.url.query}"
+    if reason == "private" and target.startswith("/join/"):
+        reason = "invited"
     if request.method != "GET" or target == "/lists":
         return f"/login?reason={reason}"
     return f"/login?reason={reason}&next={quote(target, safe='')}"

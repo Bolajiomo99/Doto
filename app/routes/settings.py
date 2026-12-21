@@ -17,7 +17,7 @@ async def page(request: Request, user, tab: str, status: int = 200, **context):
     context.setdefault("name", await my_name(user))
     context.setdefault("dialog", request.query_params.get("dialog", ""))
     if tab == "data":
-        context["totals"] = totals(await my_lists(user))
+        context["totals"] = totals([each for each in await my_lists(user) if each["is_mine"]])
     context.update(user=user, tab=tab, nav="settings", THEMES=THEMES)
     return render(request, "settings.html", status, **context)
 

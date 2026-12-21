@@ -35,7 +35,7 @@ async def my_name(user: User) -> str:
 
 
 async def my_lists(user: User) -> list[dict]:
-    return await user.db.select("list_summaries", select="*", order="created_at,id")
+    return await user.db.select("list_summaries", select="*", order="is_mine.desc,created_at,id")
 
 
 async def items_in(user: User, list_id: str) -> list[dict]:
@@ -80,6 +80,18 @@ async def dashboard(
         current = lists[0]
         items = await items_in(user, current["id"])
 
+    people, invites = [], []
+    if current and current["is_mine"] and context["dialog"] in ("share", "person", "remove-person"):
+        people, invites = await asyncio.gather(
+            user.db.rpc("list_people", in_list=current["id"]),
+            user.db.select(
+                "list_invites",
+                select="id,email,can_edit,expires_at",
+                list_id=f"eq.{current['id']}",
+                order="created_at,id",
+            ),
+        )
+
     items = items or []
     show = show if show in FILTERS else "all"
     shown = [each for each in items if show == "all" or each["is_done"] == (show == "done")]
@@ -95,6 +107,8 @@ async def dashboard(
         current=current,
         chosen=list_id is not None,
         items=items,
+        people=people,
+        invites=invites,
         shown_items=shown,
         today=today,
         due_today=due_today,
@@ -124,7 +138,7 @@ def is_duplicate(error: SupabaseError) -> bool:
 @router.get("/welcome")
 async def welcome(request: Request, user: SignedIn):
     lists, name = await asyncio.gather(my_lists(user), my_name(user))
-    if lists:
+    if any(each["is_mine"] for each in lists):
         return go("/lists")
     return render(request, "welcome.html", user=user, name=name, starters=STARTER_LISTS)
 
