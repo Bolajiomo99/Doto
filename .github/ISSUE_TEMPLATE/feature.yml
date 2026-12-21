@@ -1,0 +1,14 @@
+name: Idea
+description: Something Doto should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to be able to do?
+    validations:
+      required: true
+  - type: input
+    id: design
+    attributes:
+      label: Figma link, if there is a design

@@ -1,0 +1,39 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+service-account*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Front-end tooling
+node_modules/
+
+# Local Supabase and Railway state
+supabase/.temp/
+supabase/.branches/
+.railway/
+
+# Logs, databases, editors, OS
+*.log
+*.sqlite3
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
