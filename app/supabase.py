@@ -5,6 +5,7 @@ person's own token, so row level security applies to every query. There is no
 secret key anywhere in the app.
 """
 
+import time
 from typing import Any
 from urllib.parse import urlencode
 
@@ -193,3 +194,24 @@ class Db:
 
     async def rpc(self, function: str, **arguments: Any) -> Any:
         return await self._call("POST", f"rpc/{function}", json=arguments)
+
+
+_answered = False
+_check_after = 0.0
+
+
+async def database_answers() -> bool:
+    """Whether Postgres is up. Asks at most once a minute, however often it is called.
+
+    Someone who is not logged in may not read any table, so a working database
+    answers "permission denied" (42501). Nothing but Postgres sends that code.
+    """
+    global _answered, _check_after
+    if time.monotonic() >= _check_after:
+        _check_after = time.monotonic() + 60
+        try:
+            await Db(None).select("lists", select="id", limit="1")
+            _answered = True
+        except SupabaseError as error:
+            _answered = error.code == "42501"
+    return _answered
