@@ -32,6 +32,7 @@
   <a href="#-emails-google-and-github"><b>Emails and sign-in</b></a> ·
   <a href="#-security"><b>Security</b></a> ·
   <a href="#-if-something-goes-wrong"><b>Help</b></a> ·
+  <a href="#%EF%B8%8F-known-issues"><b>Known issues</b></a> ·
   <a href="#-the-team"><b>Team</b></a>
 </p>
 
@@ -416,6 +417,16 @@ The details, and what to do if a key leaks, are in [SECURITY.md](SECURITY.md).
 | `Address already in use` | Something else is on port 8000. Use `uvicorn app.main:app --reload --port 8001`, and change `APP_BASE_URL` to match |
 | `supabase start` cannot connect to Docker | Open Docker Desktop and wait until it says it is running |
 | `No secrets` fails on a pull request | A key is in the history. Replace the key first, then follow [SECURITY.md](SECURITY.md) |
+
+## ⚠️ Known issues
+
+Everything in the list of features works on the live site. These are the limits we know about:
+
+- **Shared lists do not update by themselves.** When someone else changes a shared list, you see it the next time you open or refresh the page.
+- **Sharing sends no email.** Doto gives the owner a link to pass on. It works once, for 7 days, and only for the address it was made for.
+- **Doto needs a connection.** There is no offline mode.
+- **Emails are limited.** Our email service sends up to 300 a day. Confirmation and password emails come from an address at `brevosend.com`, because Doto has no email domain of its own yet. If one does not arrive, look in the spam folder.
+- **One copy of the app runs at a time.** The limits on repeated log-in tries are kept in memory, so they start again after a restart, and a second copy would count separately.
 
 ## 👥 The team
 
