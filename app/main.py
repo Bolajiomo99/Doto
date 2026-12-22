@@ -12,7 +12,7 @@ from starlette.exceptions import HTTPException
 
 from . import supabase
 from .config import get_settings
-from .routes import auth, lists, plan, public, settings, share
+from .routes import auth, lists, plan, public, settings, share, signin
 from .security import SECURITY_HEADERS, check_csrf
 from .session import (
     LoginRequired,
@@ -52,6 +52,7 @@ async def health():
 
 app.include_router(public.router)
 app.include_router(auth.router)
+app.include_router(signin.router)
 app.include_router(lists.router)
 app.include_router(plan.router)
 app.include_router(share.router)

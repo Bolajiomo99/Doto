@@ -57,4 +57,13 @@
 </div></fieldset>
 {% endmacro %}
 
+{% macro hidden(csrf, fields) %}{{ csrf_field(csrf) }}{% for key, val in fields.items() %}<input type="hidden" name="{{ key }}" value="{{ val }}">{% endfor %}{% endmacro %}
+
+{% macro social(features, names, next) %}
+{% if features and features.providers %}
+<div class="or"><span>or</span></div>
+<div class="social">{% for key in features.providers %}<a class="btn plain" hx-boost="false" href="/auth/{{ key }}{{ '?next=' ~ (next | urlencode) if next and next != '/lists' }}">{{ icon(key, 20) }}<span><span class="hide">Continue with </span>{{ names[key] }}</span></a>{% endfor %}</div>
+{% endif %}
+{% endmacro %}
+
 {% macro feature(icon_name, title, text) %}<div class="card"><span class="tile">{{ icon(icon_name, 28) }}</span><h2 class="h3">{{ title }}</h2><p class="soft">{{ text }}</p></div>{% endmacro %}

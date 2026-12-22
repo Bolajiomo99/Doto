@@ -1,0 +1,10 @@
+{% extends "auth.html" %}
+{% block title %}{{ title }} · Doto{% endblock %}
+{% block form %}
+{% call ui.empty(symbol, title, text, 'h1') %}
+  {% if form %}<form class="full" method="post" action="{{ form[0] }}">{{ ui.hidden(csrf, form[2]) }}<button class="btn wide">{{ form[1] }}</button></form>{% endif %}
+  {% if button %}<a class="btn wide" href="{{ button[1] }}">{{ button[0] }}</a>{% endif %}
+  {% if again %}<form class="full" method="post" action="{{ again[0] }}">{{ ui.hidden(csrf, again[2]) }}<button class="btn plain wide">{{ again[1] }}</button></form>{% endif %}
+  {% if link %}<a class="link" href="{{ link[1] }}">{{ link[0] }}</a>{% endif %}
+{% endcall %}
+{% endblock %}

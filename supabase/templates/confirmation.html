@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:32px 16px;background:#f7f4fd;font-family:'Noto Sans',Helvetica,Arial,sans-serif;color:#1b1530">
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e6dff5;border-radius:18px">
+<tr><td style="padding:36px">
+<p style="margin:0 0 24px;font-size:22px;font-weight:700;color:#7e30e3">Doto</p>
+<h1 style="margin:0 0 14px;font-size:26px;line-height:34px">Confirm your email</h1>
+<p style="margin:0 0 24px;font-size:16px;line-height:25px">Open the link below to finish creating your Doto account. It works once, for one hour.</p>
+<p style="margin:0 0 24px"><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}" style="display:inline-block;padding:14px 26px;border-radius:14px;background:#7e30e3;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none">Confirm email</a></p>
+<p style="margin:0 0 24px;font-size:13px;line-height:20px;color:#5f5878">If the button does not work, open this address:<br><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}" style="color:#7e30e3;word-break:break-all">{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}</a></p>
+<p style="margin:0;padding-top:20px;border-top:1px solid #e6dff5;font-size:13px;line-height:20px;color:#5f5878">If you did not sign up, you can ignore this email.</p>
+</td></tr>
+</table>
+</body>
+</html>

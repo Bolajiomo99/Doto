@@ -6,6 +6,7 @@ secret key anywhere in the app.
 """
 
 from typing import Any
+from urllib.parse import urlencode
 
 import httpx
 
@@ -105,6 +106,46 @@ class Auth:
     @staticmethod
     async def update_user(token: str, **changes: Any) -> dict:
         return await _send("PUT", "/auth/v1/user", token=token, json=changes)
+
+    @staticmethod
+    async def settings() -> dict:
+        return await _send("GET", "/auth/v1/settings")
+
+    @staticmethod
+    async def recover(email: str) -> None:
+        await _send("POST", "/auth/v1/recover", json={"email": email})
+
+    @staticmethod
+    async def resend(email: str) -> None:
+        await _send("POST", "/auth/v1/resend", json={"type": "signup", "email": email})
+
+    @staticmethod
+    async def verify(token_hash: str, kind: str) -> dict:
+        """Use up the token from an email link. Gives back a session."""
+        body = {"type": kind, "token_hash": token_hash}
+        return await _send("POST", "/auth/v1/verify", json=body)
+
+    @staticmethod
+    def provider_url(provider: str, challenge: str) -> str:
+        """Where to send someone who wants to log in with Google or GitHub."""
+        settings = get_settings()
+        query = {
+            "provider": provider,
+            "redirect_to": f"{settings.app_base_url}/auth/callback",
+            "code_challenge": challenge,
+            "code_challenge_method": "s256",
+            "prompt": "select_account",
+        }
+        return f"{settings.supabase_url}/auth/v1/authorize?{urlencode(query)}"
+
+    @staticmethod
+    async def exchange(code: str, verifier: str) -> dict:
+        return await _send(
+            "POST",
+            "/auth/v1/token",
+            params={"grant_type": "pkce"},
+            json={"auth_code": code, "code_verifier": verifier},
+        )
 
     @staticmethod
     async def signing_keys() -> dict:

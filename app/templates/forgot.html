@@ -1,0 +1,12 @@
+{% extends "auth.html" %}
+{% block title %}Reset your password · Doto{% endblock %}
+{% block form %}
+{% if banner %}{{ ui.banner(*banner) }}{% endif %}
+<div class="stack tight"><h1>Reset your password</h1><p class="soft">Enter your email and we will send you a link.</p></div>
+<form class="stack" method="post" action="/forgot" novalidate>
+  {{ ui.csrf_field(csrf) }}
+  {{ ui.field('email', 'Email', email or '', error, 'email', placeholder='you@example.com', autocomplete='email') }}
+  <button class="btn wide" data-busy="Sending...">Send reset link</button>
+</form>
+<p class="center soft">Remembered it? <a class="link" href="/login">Log in</a></p>
+{% endblock %}

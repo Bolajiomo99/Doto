@@ -1,6 +1,6 @@
 # Architecture
 
-This describes the app as built. Stretch goals are added here as they ship.
+This describes the app as built.
 
 ## The pieces
 
@@ -21,6 +21,28 @@ This describes the app as built. Stretch goals are added here as they ship.
 5. Logging out ends the session in Supabase and clears the cookies.
 
 Every form that changes something also carries a CSRF token.
+
+### Google and GitHub
+
+1. The button opens `/auth/google` or `/auth/github`. Doto makes a random secret, keeps it in a cookie, and sends the visitor to Supabase with only its fingerprint (PKCE).
+2. Supabase deals with Google or GitHub and sends the visitor back to `/auth/callback` with a code.
+3. Doto trades the code and the secret for a session. A code taken from someone else's browser is useless without their cookie.
+
+Supabase joins a Google or GitHub login to the account with the same email address. That is only safe when addresses are confirmed. Otherwise a stranger could sign up with your address, wait for you to log in with Google, and still know the password. So Doto asks Supabase what is switched on, and shows these buttons **only when Confirm email is on**. There is no setting for it in Doto.
+
+An account without a password cannot type one to confirm its own deletion. It has to have logged in within the last 10 minutes instead.
+
+### Emails
+
+| Email | Link | What it does |
+| --- | --- | --- |
+| Confirm your address | `/confirm` | Finishes signing up |
+| Reset your password | `/reset` | Sets a new password and logs out every device |
+| Password changed | none needed | Warns the owner |
+
+- Opening a link does nothing by itself. The visitor still presses a button, because some mail services open every link to scan it, and each link works once.
+- The page after "Forgot password" is the same whether or not the address has an account. The email is sent after the page, so the time it takes gives nothing away either.
+- The texts are in [`supabase/templates/`](../supabase/templates).
 
 ## Data model
 
@@ -99,10 +121,10 @@ The Supabase secret key skips row level security, so the core app does not use i
 | Leave the list | No | Yes | Yes |
 
 1. The owner types an email address. Doto makes a random link and stores its SHA-256 fingerprint, never the link.
-2. The owner sends the link. Doto does not send emails.
+2. The owner sends the link. Doto does not email invitations.
 3. The person logs in or signs up, then joins. The link works only for an account with that email address, once, for 7 days.
 
-Addresses are not confirmed at sign-up yet, so the address alone would prove little. That is why joining also needs the secret link.
+Joining needs both the address and the secret link, so neither is enough alone.
 
 Nobody can write to `list_members` to add themselves. The only way in is the `answer_invite` function, which checks the link and the address and uses up the invitation. A task always belongs to the owner of its list, whoever typed it, so it stays when a person leaves.
 
@@ -114,6 +136,9 @@ Someone else's list and a list that does not exist give the same "not found" pag
 | --- | --- | --- |
 | Sign up | `/signup` | Open |
 | Log in | `/login` | Open |
+| Google or GitHub | `/auth/google`, `/auth/github`, `/auth/callback` | Open |
+| Confirm an address | `/confirm` | Open, needs the emailed link |
+| Forgotten password | `/forgot`, `/reset` | Open, `/reset` needs the emailed link |
 | Starter lists | `/welcome` | Goes to `/login` |
 | My Lists | `/lists` | Goes to `/login` |
 | One list | `/lists/{id}` | Goes to `/login` |

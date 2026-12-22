@@ -6,7 +6,7 @@
     "title": "Make your first list",
     "intro": "It takes under a minute.",
     "steps": [
-      "Sign up with your name, email and a password.",
+      "Sign up with your name, email and a password, or continue with Google or GitHub.",
       "Pick a few starter lists, or choose New List and type a name.",
       "Open the list, type a task in the box at the bottom and press Enter.",
       "Tick the box beside a task when it is done."
@@ -62,6 +62,8 @@
     "intro": "Everything here is in Settings, under Password and security.",
     "steps": [
       "Choose a new password by typing your current one first. Every other device is logged out.",
+      "Forgot your password? Choose Forgot password on the log in page and we email you a link that works once. Look in spam if it does not arrive.",
+      "If you log in with Google or GitHub, there is no password to remember. You can add one from the same page.",
       "Use Log out of all other devices if you left Doto open somewhere.",
       "On a shared computer, untick Keep me logged in before you log in."
     ],
@@ -76,7 +78,7 @@
     "steps": [
       "Open Settings, then Your data.",
       "Choose Delete account.",
-      "Type DELETE and your password to confirm."
+      "Type DELETE and your password to confirm. If you log in with Google or GitHub, you may be asked to log in again instead."
     ],
     "tip": "Your profile, lists and tasks are removed straight away. This cannot be undone."
   }
