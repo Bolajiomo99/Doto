@@ -17,6 +17,7 @@
           "Your settings, such as light or dark mode.",
           "Invitations: the email address of a person you invite to a list.",
           "Technical records: the time of each login, your IP address and the type of browser you use. These come from your device when you connect.",
+          "Email records: when Doto emails you, Brevo, which sends it for us, records whether it was delivered, opened and clicked.",
           "Support messages: what you write to us, and the email address you want the reply sent to."
         ]
       ],
