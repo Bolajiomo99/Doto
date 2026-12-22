@@ -2,7 +2,7 @@
 
 import asyncio
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from urllib.parse import quote
 
 import jwt
@@ -26,6 +26,21 @@ class User:
     id: str
     email: str
     token: str
+    claims: dict = field(default_factory=dict, repr=False)
+
+    @property
+    def providers(self) -> list[str]:
+        """How this account can log in: email, google, github."""
+        return self.claims.get("app_metadata", {}).get("providers") or ["email"]
+
+    @property
+    def has_password(self) -> bool:
+        return "email" in self.providers
+
+    @property
+    def just_logged_in(self) -> bool:
+        times = [m.get("timestamp", 0) for m in self.claims.get("amr", []) if isinstance(m, dict)]
+        return bool(times) and time.time() - max(times) < 600
 
     @property
     def db(self) -> Db:
@@ -138,7 +153,7 @@ async def find_user(request: Request) -> User | None:
                 request.state.session_ended = True
 
     if claims and token:
-        request.state.user = User(claims["sub"], claims.get("email", ""), token)
+        request.state.user = User(claims["sub"], claims.get("email", ""), token, claims)
     return request.state.user
 
 

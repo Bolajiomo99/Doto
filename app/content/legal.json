@@ -21,6 +21,12 @@
         ]
       ],
       [
+        "If you use Google or GitHub to log in",
+        [
+          "We receive your name, your email address and, if you have one, your profile photo. We never receive your Google or GitHub password."
+        ]
+      ],
+      [
         "Why we use it",
         [
           "We use your account details, content and settings to provide the service you signed up for. Without your email address we cannot create an account.",
@@ -39,7 +45,7 @@
       [
         "Companies that help us run Doto",
         [
-          "Supabase stores the database and handles sign-in. Railway runs the website. Both process your data for us.",
+          "Supabase stores the database and handles sign-in. Railway runs the website. Brevo sends the emails that confirm your address, reset your password or tell you it was changed, so it receives your email address. All three process your data for us. Google or GitHub is involved only if you choose to log in with them.",
           "These companies may store or process data outside your country. Where the law requires safeguards for that, we rely on the data protection terms these companies offer.",
           "We may also share data if a law or court order requires it."
         ]

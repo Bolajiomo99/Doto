@@ -1,0 +1,15 @@
+{% extends "auth.html" %}
+{% block title %}Set a new password · Doto{% endblock %}
+{% set errors = errors or {} %}
+{% block form %}
+<div class="stack tight"><h1>Set a new password</h1><p class="soft">Use at least 8 characters. Every device will be logged out.</p></div>
+<form class="stack" method="post" action="/reset" novalidate>
+  {{ ui.hidden(csrf, {'token_hash': token_hash}) }}
+  <div class="stack tight">
+  {{ ui.field('new', 'New password', '', errors.new, 'password', autocomplete='new-password') }}
+  <div class="stack tight" data-meter="new" data-js hidden><div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="small soft" role="status"></span></div>
+  </div>
+  {{ ui.field('again', 'Repeat new password', '', errors.again, 'password', autocomplete='new-password') }}
+  <button class="btn wide" data-busy="Saving...">Save password</button>
+</form>
+{% endblock %}

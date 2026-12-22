@@ -7,8 +7,16 @@ import re
 from fastapi import APIRouter, Request
 from starlette.datastructures import FormData
 
+from ..features import PROVIDERS, features
 from ..security import TryLimit, client_ip
-from ..session import cookie_name, end_session, find_user, safe_next, start_session
+from ..session import (
+    cookie_name,
+    end_session,
+    find_user,
+    safe_next,
+    set_cookie,
+    start_session,
+)
 from ..supabase import Auth, SupabaseError
 from ..web import go, render
 
@@ -67,11 +75,17 @@ def password_error(password: str) -> str:
     return ""
 
 
+async def form_page(request: Request, template: str, status: int = 200, **context):
+    """The log in or sign up page, with the buttons for what is switched on."""
+    context.update(features=await features(), PROVIDERS=PROVIDERS)
+    return render(request, template, status, **context)
+
+
 @router.get("/login")
 async def login_page(request: Request, reason: str = "", next: str = ""):
     if await find_user(request):
         return go(safe_next(next))
-    return render(request, "login.html", banner=BANNERS.get(reason), next=safe_next(next))
+    return await form_page(request, "login.html", banner=BANNERS.get(reason), next=safe_next(next))
 
 
 @router.post("/login")
@@ -86,12 +100,12 @@ async def log_in(request: Request):
     if not password:
         errors["password"] = "Enter your password."
     if errors:
-        return render(request, "login.html", 422, errors=errors, **page)
+        return await form_page(request, "login.html", 422, errors=errors, **page)
 
     ip = client_ip(request)
     person = f"{ip} {email}"
     if login_by_person.blocked(person) or login_by_address.blocked(ip):
-        return render(request, "login.html", 429, banner=BANNERS["too-many"], **page)
+        return await form_page(request, "login.html", 429, banner=BANNERS["too-many"], **page)
 
     try:
         tokens = await Auth.log_in(email, password)
@@ -107,7 +121,8 @@ async def log_in(request: Request):
         else:
             raise
         status = 429 if reason == "too-many" else 422
-        return render(request, "login.html", status, banner=BANNERS[reason], **page)
+        page["unconfirmed"] = reason == "unconfirmed"
+        return await form_page(request, "login.html", status, banner=BANNERS[reason], **page)
 
     login_by_person.clear(person)
     response = go(page["next"])
@@ -119,7 +134,7 @@ async def log_in(request: Request):
 async def signup_page(request: Request, next: str = ""):
     if await find_user(request):
         return go(safe_next(next))
-    return render(request, "signup.html", next=safe_next(next))
+    return await form_page(request, "signup.html", next=safe_next(next))
 
 
 @router.post("/signup")
@@ -139,12 +154,12 @@ async def sign_up(request: Request):
     if problem := password_error(password):
         errors["password"] = problem
     if errors:
-        return render(request, "signup.html", 422, errors=errors, **page)
+        return await form_page(request, "signup.html", 422, errors=errors, **page)
 
     ip = client_ip(request)
     if signup_by_address.blocked(ip):
         banner = ("bad", "timer", "Too many new accounts from here.", "Try again in an hour.")
-        return render(request, "signup.html", 429, banner=banner, **page)
+        return await form_page(request, "signup.html", 429, banner=banner, **page)
     signup_by_address.add(ip)
 
     try:
@@ -158,10 +173,10 @@ async def sign_up(request: Request):
             errors["email"] = "That email address cannot be used. Check it for typos."
         elif error.status == 429:
             banner = ("bad", "timer", "Doto is busy.", "Wait a few minutes, then try again.")
-            return render(request, "signup.html", 429, banner=banner, **page)
+            return await form_page(request, "signup.html", 429, banner=banner, **page)
         else:
             raise
-        return render(request, "signup.html", 422, errors=errors, **page)
+        return await form_page(request, "signup.html", 422, errors=errors, **page)
 
     if result.get("access_token"):
         response = go("/welcome" if page["next"] == "/lists" else page["next"])
@@ -172,15 +187,19 @@ async def sign_up(request: Request):
     # returning a person with no sign-in methods.
     person = result.get("user") or result
     if person.get("identities") == []:
-        return render(request, "signup.html", 422, errors={"email_used": True}, **page)
-    return render(
+        return await form_page(request, "signup.html", 422, errors={"email_used": True}, **page)
+    response = render(
         request,
-        "message.html",
+        "notice.html",
         symbol="mail",
         title="Check your email",
-        text=f"We sent a link to {email}. Open it to finish signing up.",
-        button=("Back to log in", "/login"),
+        text=f"We sent a link to {email}. Open it to finish signing up. Look in spam too.",
+        again=("/resend", "Send it again", {"email": email}),
+        link=("Back to log in", "/login"),
     )
+    # Someone who came from an invitation goes back to it after confirming.
+    set_cookie(response, "next", page["next"], 60 * 60 * 24)
+    return response
 
 
 @router.post("/logout")

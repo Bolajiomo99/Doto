@@ -16,7 +16,8 @@
   <div class="stack tight" data-meter="password" data-js hidden><div class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="small soft" role="status"></span></div>
   </div>
   <button class="btn wide" data-busy="Creating account...">Create account</button>
-  <p class="small soft">By creating an account, you accept the <a class="link" href="/terms">Terms of service</a> and <a class="link" href="/privacy">Privacy policy</a>.</p>
 </form>
+{{ ui.social(features, PROVIDERS, next) }}
+<p class="small soft center">By creating an account, you accept the <a class="link" href="/terms">Terms of service</a> and <a class="link" href="/privacy">Privacy policy</a>.</p>
 <p class="center soft">Already have an account? <a class="link" href="/login{{ onward }}">Log in</a></p>
 {% endblock %}

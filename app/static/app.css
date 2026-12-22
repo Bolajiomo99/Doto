@@ -272,6 +272,12 @@ dialog::backdrop { background: var(--scrim); }
 .brand { display: none; }
 .auth main { flex: 1 1 0; display: flex; justify-content: center; padding: 36px 24px 32px; }
 .auth-box { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 20px; }
+.or { display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 14px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.social { display: flex; gap: 12px; }
+.social .btn { flex: 1 1 0; }
+.between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.full { width: 100%; }
 .meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .meter i { height: 5px; border-radius: 3px; background: var(--line); }
 .meter[data-level="1"] i:nth-child(-n+1), .meter[data-level="2"] i:nth-child(-n+2) { background: var(--danger); }

@@ -18,6 +18,7 @@
     <form method="post" action="/logout" hx-boost="false">{{ ui.csrf_field(csrf) }}<button class="btn plain">{{ icon('log-out', 18) }}Log out</button></form>
   {% elif tab == 'security' %}
     <h2 id="tab-title">Password and security</h2>
+    {% if user.has_password %}
     <form class="stack narrow" method="post" action="/settings/password" novalidate>
       {{ ui.csrf_field(csrf) }}<input class="hide" type="email" name="username" value="{{ user.email }}" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
       {{ ui.field('current', 'Current password', '', errors.current, 'password', autocomplete='current-password') }}
@@ -25,6 +26,10 @@
       {{ ui.field('again', 'Repeat new password', '', errors.again, 'password', autocomplete='new-password') }}
       <div class="row wrap"><button class="btn">Save password</button></div>
     </form>
+    {% else %}
+    <div class="setting"><div class="grow"><p class="bold">You log in with {{ PROVIDERS.get(user.providers[0], user.providers[0]) }}</p><p class="small soft">Want a password too? We can email you a link to set one.</p></div>
+      <form method="post" action="/forgot">{{ ui.hidden(csrf, {'email': user.email}) }}<button class="btn plain small">Email me a link</button></form></div>
+    {% endif %}
     <div class="setting"><div class="grow"><p class="bold">Other devices</p><p class="small soft">Log out everywhere except here.</p></div>
       <form method="post" action="/settings/logout-others">{{ ui.csrf_field(csrf) }}<button class="btn plain small">Log out others</button></form></div>
   {% elif tab == 'appearance' %}
@@ -47,13 +52,22 @@
 </div>
 {% endblock %}
 {% block dialog %}
-{% if tab == 'data' and dialog == 'delete' %}
+{% if tab == 'data' and dialog == 'delete' and not user.has_password and not user.just_logged_in %}
+{% set provider = user.providers[0] %}
+<dialog open aria-labelledby="dialog-title" aria-describedby="dialog-text"><div class="stack">
+  <span class="tile">{{ icon('lock-keyhole', 28) }}</span>
+  <div class="stack tight"><h2 id="dialog-title">Make sure it is you</h2><p class="soft" id="dialog-text">Log in with {{ PROVIDERS.get(provider, provider) }} again before deleting your account. Nothing is deleted yet.</p></div>
+  <div class="dialog-buttons"><a class="btn plain" data-close href="/settings/data">Keep my account</a><a class="btn" hx-boost="false" href="/auth/{{ provider }}?next={{ '/settings/data?dialog=delete' | urlencode }}">Log in again</a></div>
+</div></dialog>
+{% elif tab == 'data' and dialog == 'delete' %}
 <dialog open aria-labelledby="dialog-title" aria-describedby="dialog-text"><form class="stack" method="post" action="/settings/delete-account" hx-boost="false" novalidate>
   {{ ui.csrf_field(csrf) }}
   <span class="tile bad">{{ icon('triangle-alert', 28) }}</span>
   <div class="stack tight"><h2 id="dialog-title">Delete your account?</h2><p class="soft" id="dialog-text">This deletes your {{ plural(totals.lists, 'list') }} and {{ plural(totals.total, 'task') }}. It cannot be undone.</p></div>
   {{ ui.field('confirm', 'Type DELETE', '', errors.confirm, autocomplete='off', autocapitalize='characters') }}
+  {% if user.has_password %}
   {{ ui.field('password', 'Your password', '', errors.password, 'password', autocomplete='current-password') }}
+  {% endif %}
   <div class="dialog-buttons"><a class="btn plain" data-close href="/settings/data">Keep my account</a><button class="btn bad">Delete my account</button></div>
 </form></dialog>
 {% endif %}

@@ -29,6 +29,7 @@
   <a href="#-run-it-yourself"><b>Run it</b></a> ·
   <a href="#-tests"><b>Tests</b></a> ·
   <a href="#-putting-it-online"><b>Deploy</b></a> ·
+  <a href="#-emails-google-and-github"><b>Emails and sign-in</b></a> ·
   <a href="#-security"><b>Security</b></a> ·
   <a href="#-if-something-goes-wrong"><b>Help</b></a> ·
   <a href="#-the-team"><b>Team</b></a>
@@ -46,7 +47,7 @@
 - [x] Automated tests, including one account trying to get at another's data
 - [x] Live on Railway over HTTPS
 - [x] Extras: due dates, reordering, filters, light and dark mode, sharing a list
-- [ ] Extras: password reset, Google or GitHub sign-in
+- [x] Extras: password reset by email, Google and GitHub sign-in
 
 ## ✨ What Doto does
 
@@ -78,7 +79,8 @@
 <td width="50%" valign="top">
 
 ### 👤 Your account
-- Sign up with a name, email and password
+- Sign up with a name, email and password, or continue with Google or GitHub
+- Forgot your password? Get a link by email and set a new one
 - Stay signed in when you refresh or come back
 - Clear messages when something is wrong, like a password that does not match
 - Change your name or password, log out other devices, or delete the account and everything in it
@@ -109,14 +111,6 @@
 </p>
 
 <sub>Screenshots of the running app, with example names and tasks.</sub>
-
-<details>
-<summary><b>Coming next: the extras</b></summary>
-<br>
-
-- Password reset by email, or sign in with Google or GitHub
-
-</details>
 
 The full checklist is in [docs/requirements.md](docs/requirements.md).
 
@@ -238,7 +232,7 @@ Pick one. Both create the same tables from [`supabase/migrations/`](supabase/mig
 
 5. Under **Authentication → Sign In / Providers → Email**, set the minimum password length to **8** and turn **Confirm email** off.
 
-   Supabase's built-in email only reaches members of your own Supabase team. With **Confirm email** on, nobody else could finish signing up until you connect an email sender of your own.
+   Supabase's built-in email only reaches members of your own Supabase team. With **Confirm email** on, nobody else could finish signing up until you connect an email sender of your own. **Forgot password**, **Google** and **GitHub** stay hidden until then. [Emails, Google and GitHub](#-emails-google-and-github) explains how to switch them on.
 
 </details>
 
@@ -307,6 +301,7 @@ In Windows PowerShell, write `$env:SUPABASE_URL = "http://127.0.0.1:54321"` in p
 | [`tests/test_accounts.py`](tests/test_accounts.py) | Sign up, log in, log out, staying signed in, and every error message |
 | [`tests/test_lists.py`](tests/test_lists.py) | Creating, changing and deleting lists and tasks, and the open counts |
 | [`tests/test_privacy.py`](tests/test_privacy.py) | One account cannot see or change another's data, through the pages or by calling the database directly |
+| [`tests/test_signin.py`](tests/test_signin.py) | Password reset with a real local email, confirming an address, Google and GitHub, and links that are old or forged |
 | [`tests/test_site.py`](tests/test_site.py) | Public pages, security headers, the contact form and error pages |
 
 GitHub runs all of this on every pull request and every push to `main`, together with the secret scan and a build of the Docker image.
@@ -341,6 +336,55 @@ After that, every push to `main` goes live by itself.
 | Tables | Add a file in `supabase/migrations/`, then `npx supabase@3.7.0 db push --remote` **before** merging the code that needs it |
 | Back to an older version | Railway → **Deployments** → the older one → **Rollback** |
 
+## 📬 Emails, Google and GitHub
+
+Doto works without these. Until they are set up, it hides the buttons that need them. Everything here happens in the Supabase dashboard, so there is nothing to change in the code or in Railway.
+
+<details>
+<summary><b>1. Send emails, for confirming addresses and resetting passwords</b></summary>
+<br>
+
+You need an email service that offers SMTP. These steps use [Brevo](https://www.brevo.com), which has a free plan and does not require your own domain.
+
+1. In Brevo, add and verify a sender under **Senders**, then make an SMTP key under **SMTP & API**.
+2. In Supabase, open **Authentication → Emails → SMTP Settings**, turn on custom SMTP and fill in the sender, host `smtp-relay.brevo.com`, port `587`, the login Brevo shows, and the key as the password.
+3. Under **Authentication → Emails → Templates**, paste these files:
+
+   | Template | Subject | File |
+   | --- | --- | --- |
+   | Confirm sign up | Confirm your email for Doto | [`confirmation.html`](supabase/templates/confirmation.html) |
+   | Reset password | Reset your Doto password | [`recovery.html`](supabase/templates/recovery.html) |
+   | Password changed, which also has to be turned on | Your Doto password was changed | [`password_changed.html`](supabase/templates/password_changed.html) |
+
+4. Under **Authentication → Sign In / Providers → Email**, turn **Confirm email** on.
+
+**Forgot password?** appears on the log in page within a minute. Without a domain of your own, some emails land in spam.
+
+</details>
+
+<details>
+<summary><b>2. Sign in with GitHub</b></summary>
+<br>
+
+1. On GitHub, open **Settings → Developer settings → OAuth Apps → New OAuth App**.
+2. Homepage URL: the address of your site. Authorization callback URL: `https://your-project-id.supabase.co/auth/v1/callback`.
+3. Make a client secret. In Supabase, open **Authentication → Sign In / Providers → GitHub**, turn it on and paste the client ID and secret.
+
+</details>
+
+<details>
+<summary><b>3. Sign in with Google</b></summary>
+<br>
+
+1. In the [Google Cloud console](https://console.cloud.google.com/auth/overview), make a project and fill in the consent screen. Choose **External**.
+2. Under **Clients**, create one of the type **Web application**. Authorized redirect URI: `https://your-project-id.supabase.co/auth/v1/callback`.
+3. In Supabase, open **Authentication → Sign In / Providers → Google**, turn it on and paste the client ID and secret.
+4. Under **Audience** in Google, choose **Publish app**. Until then, only the test users you list can sign in.
+
+</details>
+
+Google and GitHub also need **Confirm email** to be on. [The reason](docs/architecture.md#google-and-github) is that a stranger could otherwise sign up with your address first and share your account.
+
 ## 🔒 Security
 
 > [!IMPORTANT]
@@ -348,6 +392,8 @@ After that, every push to `main` goes live by itself.
 
 - **Passwords** are handled by Supabase Auth and stored only as hashes.
 - **Sessions** are kept in cookies that page scripts cannot read, and only travel over HTTPS on the live site.
+- **Reset links** work once, for one hour, and log out every device. The page never says whether an address has an account.
+- **Google and GitHub** never give Doto a password, and only confirmed email addresses are joined to an account.
 - **Forms** carry a token that other websites cannot guess, and repeated wrong passwords are slowed down.
 - **Your data is yours.** The database checks who is asking on every query. Changing an id in the address bar finds nothing.
 - **Shared lists open one list only.** An invitation works once, for 7 days, for the address it was made for, and the database keeps only a fingerprint of the link.
@@ -364,6 +410,8 @@ The details, and what to do if a key leaks, are in [SECURITY.md](SECURITY.md).
 | PowerShell says running scripts is disabled | Run `Set-ExecutionPolicy -Scope Process RemoteSigned`, then activate again |
 | `APP_SECRET_KEY must be at least 32 characters` | Fill in `APP_SECRET_KEY` in `.env`, using the command in step 5 |
 | Signing up says to check your email, and nothing arrives | Turn off **Confirm email** (step 4, option A), or connect your own email sender in Supabase |
+| There is no **Forgot password**, Google or GitHub button | They need the setup in [Emails, Google and GitHub](#-emails-google-and-github), including **Confirm email** |
+| Google says access is blocked, or the app is being tested | Publish the app in the Google Cloud console, under **Audience** |
 | Every page after signing in shows an error | The tables are missing. Run the three commands in step 4 |
 | `Address already in use` | Something else is on port 8000. Use `uvicorn app.main:app --reload --port 8001`, and change `APP_BASE_URL` to match |
 | `supabase start` cannot connect to Docker | Open Docker Desktop and wait until it says it is running |

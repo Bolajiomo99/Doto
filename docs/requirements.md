@@ -48,7 +48,7 @@ Only after everything above works.
 - [x] S1. Due dates, with overdue items highlighted
 - [x] S2. Reorder items by drag and drop
 - [x] S3. Filter by All, Open and Done, with "clear completed"
-- [ ] S4. Password reset by email, or sign-in with Google or GitHub
+- [x] S4. Password reset by email, or sign-in with Google or GitHub
 - [x] S5. Share a list with another user
 - [x] S6. Automated tests on every push
 - [x] S7. Full keyboard use and screen-reader labels

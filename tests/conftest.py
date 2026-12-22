@@ -17,7 +17,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app.config import get_settings  # noqa: E402
 from app.main import app  # noqa: E402
-from app.routes import auth, public  # noqa: E402
+from app.routes import auth, public, signin  # noqa: E402
 from app.routes import settings as settings_routes  # noqa: E402
 from app.routes import share as share_routes  # noqa: E402
 
@@ -95,6 +95,8 @@ def no_limits_between_tests():
         public.messages_by_address,
         settings_routes.password_checks,
         share_routes.invites_by_person,
+        signin.emails_by_person,
+        signin.emails_by_address,
     )
     for limit in limits:
         limit._tries.clear()

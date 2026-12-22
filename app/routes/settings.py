@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, Request
 
+from ..features import PROVIDERS, features
 from ..security import TryLimit
 from ..session import end_session, set_cookie, start_session
 from ..supabase import Auth, SupabaseError
@@ -19,6 +20,7 @@ async def page(request: Request, user, tab: str, status: int = 200, **context):
     if tab == "data":
         context["totals"] = totals([each for each in await my_lists(user) if each["is_mine"]])
     context.update(user=user, tab=tab, nav="settings", THEMES=THEMES)
+    context.update(features=await features(), PROVIDERS=PROVIDERS)
     return render(request, "settings.html", status, **context)
 
 
@@ -122,9 +124,14 @@ async def delete_account(request: Request, user: SignedIn):
     errors = {}
     if text(form, "confirm").strip() != "DELETE":
         errors["confirm"] = "Type DELETE in capital letters."
-    tokens, problem = await check_password(user, text(form, "password"))
-    if problem:
-        errors["password"] = problem
+    tokens = None
+    if user.has_password:
+        tokens, problem = await check_password(user, text(form, "password"))
+        if problem:
+            errors["password"] = problem
+    elif not user.just_logged_in:
+        # No password to ask for, so a fresh log in with Google or GitHub proves who it is.
+        return go("/settings/data?dialog=delete")
     if errors:
         if tokens:
             await Auth.log_out(tokens["access_token"])
