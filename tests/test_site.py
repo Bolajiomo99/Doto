@@ -2,6 +2,8 @@ import re
 
 import pytest
 
+from app import supabase
+
 PUBLIC = [
     "/", "/features", "/about", "/help", "/help/make-a-list", "/contact", "/privacy", "/terms",
     "/login", "/signup",
@@ -53,3 +55,24 @@ def test_contact_checks_every_field(visitor):
     page = visitor.submit("/contact", email="", topic="", message="")
     for message in ("Enter your email", "Choose what it is about.", "Write your message."):
         assert message in page.text
+
+
+def test_database_check_asks_the_database(visitor, monkeypatch):
+    monkeypatch.setattr(supabase, "_check_after", 0.0)
+    page = visitor.get("/health/database")
+    assert (page.status_code, page.text) == (200, "database ok")
+
+
+def test_database_check_notices_a_database_that_is_down(visitor, monkeypatch):
+    asked = []
+
+    async def down(*_, **__):
+        asked.append(1)
+        raise supabase.SupabaseError(503, "unreachable")
+
+    monkeypatch.setattr(supabase, "_send", down)
+    monkeypatch.setattr(supabase, "_check_after", 0.0)
+    monkeypatch.setattr(supabase, "_answered", True)
+    assert visitor.get("/health/database").status_code == 503
+    assert visitor.get("/health/database").status_code == 503
+    assert len(asked) == 1  # not once per visit

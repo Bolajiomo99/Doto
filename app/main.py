@@ -50,6 +50,13 @@ async def health():
     return PlainTextResponse("ok")
 
 
+@app.get("/health/database")
+async def database_health():
+    if await supabase.database_answers():
+        return PlainTextResponse("database ok")
+    return PlainTextResponse("database not answering", 503)
+
+
 app.include_router(public.router)
 app.include_router(auth.router)
 app.include_router(signin.router)

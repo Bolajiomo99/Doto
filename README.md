@@ -324,9 +324,10 @@ You need a [Railway](https://railway.com) account and a Supabase project for the
 
    Railway sets `PORT` itself.
 4. **Set the health check** under **Settings → Deploy** to `/health`. Railway then only switches to a new version once it answers.
-5. **Keep one replica.** The limits on repeated log-in tries are kept in the app's memory, so a second copy would count separately.
-6. **Give it an address** under **Settings → Networking → Generate Domain**. You can edit the name before `.up.railway.app`. Railway provides HTTPS.
-7. **Check it.** Go through [docs/requirements.md](docs/requirements.md) on the live site.
+5. **Keep the database awake.** Supabase pauses free projects after a week with little use. Point a free monitor such as [UptimeRobot](https://uptimerobot.com) at `/health/database`, with the keyword `database ok`. Each visit asks the database a question, and you get an email if it stops answering.
+6. **Keep one replica.** The limits on repeated log-in tries are kept in the app's memory, so a second copy would count separately.
+7. **Give it an address** under **Settings → Networking → Generate Domain**. You can edit the name before `.up.railway.app`. Railway provides HTTPS.
+8. **Check it.** Go through [docs/requirements.md](docs/requirements.md) on the live site.
 
 After that, every push to `main` goes live by itself.
 
